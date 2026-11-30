@@ -18,8 +18,8 @@ public final class Sakura {
 
     // ------------------------------------------------------------ Kunst-Bausteine
     public static void blossom(Graphics2D g, float x, float y, float r, float rot, Color base) {
-        g.setColor(new Color(base.getRed(), base.getGreen(), base.getBlue(), 38));
-        g.fill(new Ellipse2D.Float(x - r * 1.5f, y - r * 1.5f, r * 3f, r * 3f));
+        g.setColor(new Color(base.getRed(), base.getGreen(), base.getBlue(), 20));
+        g.fill(new Ellipse2D.Float(x - r * 1.3f, y - r * 1.3f, r * 2.6f, r * 2.6f));
         AffineTransform old = g.getTransform();
         g.translate(x, y); g.rotate(rot);
         for (int i = 0; i < 5; i++) {
@@ -34,7 +34,7 @@ public final class Sakura {
 
     static void branch(Graphics2D g, Random r, float x, float y, float ang, float len, float wd, int depth, Color wood, float bl) {
         if (depth <= 0 || len < 8) {
-            for (int i = 0; i < 2; i++) blossom(g, x + r.nextFloat() * 12 - 6, y + r.nextFloat() * 12 - 6, bl * (.7f + r.nextFloat() * .6f), r.nextFloat() * 6, r.nextBoolean() ? PINK : PINK2);
+            if (r.nextFloat() < .7f) blossom(g, x + r.nextFloat() * 12 - 6, y + r.nextFloat() * 12 - 6, bl * (.55f + r.nextFloat() * .45f), r.nextFloat() * 6, r.nextBoolean() ? PINK : PINK2);
             return;
         }
         float bend = (r.nextFloat() - .5f) * .9f;
@@ -42,7 +42,7 @@ public final class Sakura {
         float cx = x + (float) Math.cos(ang + bend) * len * .55f, cy = y + (float) Math.sin(ang + bend) * len * .55f;
         g.setColor(wood); g.setStroke(new BasicStroke(wd, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         g.draw(new QuadCurve2D.Float(x, y, cx, cy, x2, y2));
-        if (depth <= 1 && r.nextFloat() < .5f) blossom(g, x2 + r.nextFloat() * 16 - 8, y2 + r.nextFloat() * 16 - 8, bl * (.6f + r.nextFloat() * .5f), r.nextFloat() * 6, r.nextBoolean() ? PINK : PINK2);
+        if (depth <= 2 && r.nextFloat() < .3f) blossom(g, x2 + r.nextFloat() * 16 - 8, y2 + r.nextFloat() * 16 - 8, bl * (.5f + r.nextFloat() * .4f), r.nextFloat() * 6, r.nextBoolean() ? PINK : PINK2);
         int kids = depth > 3 ? 2 : 3;
         for (int k = 0; k < kids; k++) branch(g, r, x2, y2, ang + (k - (kids - 1) / 2f) * 1.0f + (r.nextFloat() - .5f) * .4f, len * (.68f + r.nextFloat() * .12f), Math.max(1.2f, wd * .66f), depth - 1, wood, bl);
     }
@@ -94,6 +94,25 @@ public final class Sakura {
         g.setClip(old);
     }
 
+    static void mist(Graphics2D g, int w, float y, float hh, int a) {
+        g.setPaint(new LinearGradientPaint(0, y - hh, 0, y + hh, new float[]{0f, .5f, 1f}, new Color[]{new Color(170, 110, 255, 0), new Color(170, 110, 255, a), new Color(170, 110, 255, 0)}));
+        g.fill(new Rectangle2D.Float(0, y - hh, w, hh * 2));
+    }
+
+    static void lanterns(Graphics2D g, int w, int h, float m) {
+        float[] xs = {.275f, .315f, .352f}; float[] ys = {.05f, .09f, .045f};
+        g.setColor(new Color(60, 20, 90, 200)); g.setStroke(new BasicStroke(1.4f));
+        g.draw(new QuadCurve2D.Float(w * .25f, 0, w * .31f, h * .06f, w * .37f, 0));
+        for (int i = 0; i < xs.length; i++) {
+            float x = w * xs[i], y = h * ys[i] + 14, r = m * .014f;
+            g.setPaint(new RadialGradientPaint(new Point2D.Float(x, y), r * 4, new float[]{0f, 1f}, new Color[]{new Color(255, 150, 90, 120), new Color(255, 150, 90, 0)}));
+            g.fill(new Ellipse2D.Float(x - r * 4, y - r * 4, r * 8, r * 8));
+            g.setPaint(new GradientPaint(x, y - r, new Color(255, 190, 110), x, y + r, new Color(230, 70, 70)));
+            g.fill(new RoundRectangle2D.Float(x - r * .8f, y - r * 1.1f, r * 1.6f, r * 2.2f, r, r));
+            g.setColor(new Color(40, 10, 40)); g.fill(new Rectangle2D.Float(x - r * .5f, y - r * 1.3f, r, 3)); g.fill(new Rectangle2D.Float(x - r * .5f, y + r * 1.05f, r, 3));
+        }
+    }
+
     /** Gesamter Fensterhintergrund. */
     public static BufferedImage scene(int w, int h) {
         BufferedImage im = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
@@ -108,11 +127,14 @@ public final class Sakura {
         ridge(g, w, h, h * .56f, 40, new Color(48, 16, 82, 190), 1);
         pagoda(g, w * .74f, h * .66f, m * .22f, 4, new Color(30, 8, 52), true);
         pagoda(g, w * .86f, h * .70f, m * .15f, 3, new Color(36, 10, 60), true);
+        mist(g, w, h * .60f, h * .16f, 46);
         ridge(g, w, h, h * .68f, 34, new Color(28, 8, 50, 225), 2);
         pagoda(g, w * .57f, h * .74f, m * .12f, 3, new Color(22, 6, 40), true);
         torii(g, w * .66f, h * .83f, m * .17f, new Color(120, 20, 70));
+        mist(g, w, h * .74f, h * .14f, 60);
         ridge(g, w, h, h * .8f, 26, new Color(18, 5, 32), 3);
         pagoda(g, w * .12f, h * .93f, m * .20f, 4, new Color(14, 4, 26), true);
+        lanterns(g, w, h, m);
         Random br = new Random(21);
         Color wood = new Color(20, 5, 30);
         branch(g, br, w + 10, h * .01f, (float) Math.toRadians(168), m * .105f, 10, 5, wood, m * .012f);
