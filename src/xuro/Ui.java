@@ -22,8 +22,8 @@ public final class Ui {
     JFrame f;
     final CardLayout cards = new CardLayout();
     final JPanel center = new JPanel(cards);
-    final Map<String, Nav> navs = new LinkedHashMap<>();
-    PlayBtn playBtn;
+    final Map<String, Sakura.Nav> navs = new LinkedHashMap<>();
+    Sakura.Launch playBtn;
     final Bar bar = new Bar();
     final JLabel hint = new JLabel(" ");
     final JTextArea console = new JTextArea();
@@ -46,10 +46,12 @@ public final class Ui {
     // ---------------------------------------------------------------- Aufbau
     public void show() {
         f = new JFrame("XuroClient " + Main.VERSION);
+        f.setUndecorated(true);
+        f.setMaximizedBounds(GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds());
         f.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
         f.setIconImage(Mc.crystal(4));
         build(f);
-        f.setSize(1280, 760); f.setMinimumSize(new Dimension(1120, 700));
+        f.setSize(1280, 780); f.setMinimumSize(new Dimension(1120, 720));
         f.setLocationRelativeTo(null);
         f.setVisible(true);
         background();
@@ -59,7 +61,8 @@ public final class Ui {
     void build(JFrame fr) {
         Widgets.EFFECTS = cfg.effects;
         Backdrop root = new Backdrop(new BorderLayout());
-        root.add(header(), BorderLayout.NORTH);
+        root.setBorder(new EmptyBorder(5, 5, 5, 5));
+        root.add(topBar(), BorderLayout.NORTH);
         root.add(sidebar(), BorderLayout.WEST);
         center.setOpaque(false);
         center.add(homePage(), "Startseite");
@@ -73,15 +76,171 @@ public final class Ui {
         center.add(partnerPage(), "XuroSMP");
         center.add(accountPage(), "Konto");
         center.add(consolePage(), "Konsole");
-        JPanel c = new JPanel(new BorderLayout()); c.setOpaque(false); c.setBorder(new EmptyBorder(6, 14, 10, 18)); c.add(center);
+        JPanel c = new JPanel(new BorderLayout()); c.setOpaque(false); c.setBorder(new EmptyBorder(6, 8, 4, 14)); c.add(center);
         root.add(c, BorderLayout.CENTER);
-        root.add(statusBar(), BorderLayout.SOUTH);
+        root.add(bottomBar(), BorderLayout.SOUTH);
+        installResize(root);
         fr.setContentPane(root);
         tab("Startseite");
         refreshAccounts(); refreshNews(); refreshVersions(); refreshPacks();
     }
 
     static JComponent wrap(JComponent c) { return c; }
+
+
+    // ---------------------------------------------------------------- Sakura-Rahmen
+    JComponent topBar() {
+        JPanel h = new JPanel(new BorderLayout()); h.setOpaque(false); h.setBorder(new EmptyBorder(8, 16, 4, 10));
+        JComponent logo = new JComponent() {
+            { setPreferredSize(new Dimension(380, 84)); }
+            @Override protected void paintComponent(Graphics g0) {
+                Graphics2D g = (Graphics2D) g0.create(); Widgets.hq(g);
+                Sakura.drawX(g, 8, 10, 60);
+                Sakura.brushText(g, "Xuro", 84, 50, 40, new Color(0xFFFFFF), new Color(0xD9B8FF), true);
+                int xw = g.getFontMetrics().stringWidth("Xuro");
+                Sakura.brushText(g, "Client", 84 + xw, 50, 40, new Color(0xB45CFF), new Color(0x7A1FE0), true);
+                g.setFont(Widgets.f(13, false)); g.setColor(new Color(0xE2D2F6)); g.drawString("by XuroSMP", 170, 72);
+                g.dispose();
+            }
+        };
+        h.add(logo, BorderLayout.WEST);
+        JPanel r = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 8)); r.setOpaque(false);
+        r.add(new Sakura.IconBtn("bell", true, () -> bellMenu()));
+        Sakura.Chip acc = new Sakura.Chip(190, 56, (g, w, hh) -> {
+            Config.Account a = cfg.account(); Shape cl = new Ellipse2D.Float(12, hh / 2f - 17, 34, 34); Shape oc = g.getClip(); g.setClip(cl);
+            if (profile.head != null) g.drawImage(profile.head, 12, hh / 2 - 17, 34, 34, null);
+            else { g.setColor(new Color(0xb98563)); g.fillRect(12, hh / 2 - 17, 34, 34); g.setColor(new Color(0x4a2f1c)); g.fillRect(12, hh / 2 - 17, 34, 11); }
+            g.setClip(oc); g.setFont(Widgets.f(16, false)); g.setColor(Color.WHITE);
+            g.drawString(Widgets.clip(g.getFontMetrics(), a == null ? "Anmelden" : a.name, 96), 56, hh / 2 + 6);
+            g.setFont(Widgets.f(14, true)); g.drawString("▾", w - 28, hh / 2 + 6);
+        }, () -> accountMenu(null));
+        accChip = acc; r.add(acc);
+        Sakura.Chip srv = new Sakura.Chip(190, 56, (g, w, hh) -> {
+            Sakura.drawX(g, 14, hh / 2f - 15, 30);
+            g.setFont(Widgets.f(16, false)); g.setColor(Color.WHITE); g.drawString("XuroSMP", 56, hh / 2 + 6);
+            Servers.Status s = status.st; g.setColor(s != null && s.online ? Widgets.OK : s == null ? new Color(0x9D88B0) : Widgets.BAD); g.fill(new Ellipse2D.Float(w - 52, hh / 2f - 4, 8, 8));
+            g.setFont(Widgets.f(14, true)); g.setColor(Color.WHITE); g.drawString("▾", w - 30, hh / 2 + 6);
+        }, () -> serverMenu());
+        srvChip = srv; status.link = srv; r.add(srv);
+        r.add(new Sakura.IconBtn("people", true, () -> open(remote.discord)));
+        r.add(new Sakura.IconBtn("tools", true, () -> toolsMenu()));
+        r.add(Box.createHorizontalStrut(28));
+        r.add(new Sakura.IconBtn("min", false, () -> { if (f != null) f.setState(Frame.ICONIFIED); }));
+        r.add(new Sakura.IconBtn("max", false, () -> toggleMax()));
+        r.add(new Sakura.IconBtn("close", false, () -> { if (f != null) { f.dispose(); System.exit(0); } }));
+        h.add(r, BorderLayout.EAST);
+        java.awt.event.MouseAdapter drag = new java.awt.event.MouseAdapter() {
+            Point start; Point loc;
+            @Override public void mousePressed(java.awt.event.MouseEvent e) { start = e.getLocationOnScreen(); loc = f == null ? null : f.getLocation(); }
+            @Override public void mouseDragged(java.awt.event.MouseEvent e) {
+                if (f == null || start == null || loc == null || (f.getExtendedState() & Frame.MAXIMIZED_BOTH) != 0) return;
+                Point p = e.getLocationOnScreen(); f.setLocation(loc.x + p.x - start.x, loc.y + p.y - start.y);
+            }
+            @Override public void mouseClicked(java.awt.event.MouseEvent e) { if (e.getClickCount() == 2) toggleMax(); }
+        };
+        for (Component c : new Component[]{h, logo, r}) { c.addMouseListener(drag); c.addMouseMotionListener(drag); }
+        return h;
+    }
+
+    JComponent accChip, srvChip;
+
+    void toggleMax() {
+        if (f == null) return;
+        f.setExtendedState((f.getExtendedState() & Frame.MAXIMIZED_BOTH) != 0 ? Frame.NORMAL : Frame.MAXIMIZED_BOTH);
+    }
+
+    static JMenuItem mi(String t, Runnable r) { JMenuItem m = new JMenuItem(t); m.setFont(Widgets.f(14, true)); m.addActionListener(e -> r.run()); return m; }
+
+    void accountMenu(Component anchor) {
+        JPopupMenu m = new JPopupMenu();
+        m.add(mi("Konto verwalten", () -> tab("Konto"))); m.add(mi("Konsole", () -> tab("Konsole")));
+        Component a = anchor != null ? anchor : accChip; m.show(a, a.getWidth() - m.getPreferredSize().width, a.getHeight());
+    }
+
+    void serverMenu() {
+        JPopupMenu m = new JPopupMenu();
+        m.add(mi("XuroSMP-Seite", () -> tab("XuroSMP")));
+        m.add(mi("Server-IP kopieren (" + remote.serverHost + ")", () -> Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new StringSelection(remote.serverHost), null)));
+        m.add(mi("Discord", () -> open(remote.discord))); m.add(mi("Website", () -> open(remote.website)));
+        m.show(srvChip, srvChip.getWidth() - m.getPreferredSize().width, srvChip.getHeight());
+    }
+
+    void toolsMenu() {
+        JPopupMenu m = new JPopupMenu();
+        m.add(mi("Versionen", () -> tab("Versionen"))); m.add(mi("Ressourcenpakete", () -> tab("Ressourcenpakete")));
+        m.add(mi("Konsole", () -> tab("Konsole"))); m.add(mi("Spielordner öffnen", this::openFolder));
+        Component a = f == null ? null : f.getContentPane(); if (a == null) return;
+        m.show(a, a.getWidth() - m.getPreferredSize().width - 16, 74);
+    }
+
+    void bellMenu() {
+        JPopupMenu m = new JPopupMenu();
+        if (remote.news.isEmpty()) m.add(mi("Keine neuen Nachrichten", () -> {}));
+        for (Remote.News n : remote.news) m.add(mi(n.title, () -> open(remote.website)));
+        Component a = f == null ? null : f.getContentPane(); if (a == null) return;
+        m.show(a, a.getWidth() - m.getPreferredSize().width - 400, 74);
+    }
+
+    void launchMenu() {
+        JPopupMenu m = new JPopupMenu();
+        m.add(mi("Minecraft-Version wählen", () -> pickVersion(playBtn)));
+        JCheckBoxMenuItem aj = new JCheckBoxMenuItem("Direkt mit XuroSMP verbinden", cfg.quickConnect); aj.setFont(Widgets.f(14, true));
+        aj.addActionListener(e -> { cfg.quickConnect = aj.isSelected(); cfg.save(); joinTile.repaint(); }); m.add(aj);
+        m.add(mi("Modpack wählen", () -> tab("Mods"))); m.add(mi("Spielordner öffnen", this::openFolder));
+        m.show(playBtn, playBtn.getWidth() - m.getPreferredSize().width, playBtn.getHeight());
+    }
+
+    /** Fenstergroesse an den Raendern ziehen (das Fenster hat keine System-Titelleiste). */
+    void installResize(JComponent root) {
+        final int B = 7;
+        java.awt.event.MouseAdapter ma = new java.awt.event.MouseAdapter() {
+            int edge; Point start; Rectangle bounds;
+            int edgeAt(java.awt.event.MouseEvent e) {
+                int w = root.getWidth(), h = root.getHeight(), x = e.getX(), y = e.getY(), r = 0;
+                if (x < B) r |= 1; if (x > w - B) r |= 2; if (y < B) r |= 4; if (y > h - B) r |= 8; return r;
+            }
+            Cursor cur(int e) { return switch (e) { case 1 -> Cursor.getPredefinedCursor(Cursor.W_RESIZE_CURSOR); case 2 -> Cursor.getPredefinedCursor(Cursor.E_RESIZE_CURSOR);
+                case 4 -> Cursor.getPredefinedCursor(Cursor.N_RESIZE_CURSOR); case 8 -> Cursor.getPredefinedCursor(Cursor.S_RESIZE_CURSOR);
+                case 5 -> Cursor.getPredefinedCursor(Cursor.NW_RESIZE_CURSOR); case 6 -> Cursor.getPredefinedCursor(Cursor.NE_RESIZE_CURSOR);
+                case 9 -> Cursor.getPredefinedCursor(Cursor.SW_RESIZE_CURSOR); case 10 -> Cursor.getPredefinedCursor(Cursor.SE_RESIZE_CURSOR); default -> Cursor.getDefaultCursor(); }; }
+            @Override public void mouseMoved(java.awt.event.MouseEvent e) { root.setCursor(cur(edgeAt(e))); }
+            @Override public void mousePressed(java.awt.event.MouseEvent e) { edge = edgeAt(e); if (edge != 0 && f != null) { start = e.getLocationOnScreen(); bounds = f.getBounds(); } }
+            @Override public void mouseDragged(java.awt.event.MouseEvent e) {
+                if (edge == 0 || f == null || start == null) return;
+                Point p = e.getLocationOnScreen(); int dx = p.x - start.x, dy = p.y - start.y; Rectangle b = new Rectangle(bounds); Dimension mn = f.getMinimumSize();
+                if ((edge & 1) != 0) { b.x += dx; b.width -= dx; } if ((edge & 2) != 0) b.width += dx;
+                if ((edge & 4) != 0) { b.y += dy; b.height -= dy; } if ((edge & 8) != 0) b.height += dy;
+                if (b.width < mn.width) { if ((edge & 1) != 0) b.x -= mn.width - b.width; b.width = mn.width; }
+                if (b.height < mn.height) { if ((edge & 4) != 0) b.y -= mn.height - b.height; b.height = mn.height; }
+                f.setBounds(b);
+            }
+        };
+        root.addMouseListener(ma); root.addMouseMotionListener(ma);
+    }
+
+    JComponent bottomBar() {
+        JPanel b = new JPanel(new BorderLayout(16, 0)); b.setOpaque(false); b.setBorder(new EmptyBorder(2, 240, 12, 24));
+        profile.setPreferredSize(new Dimension(280, 62));
+        b.add(profile, BorderLayout.WEST);
+        JPanel mid = new JPanel(new GridBagLayout()); mid.setOpaque(false);
+        bar.setPreferredSize(new Dimension(300, 22)); GridBagConstraints gc = new GridBagConstraints(); gc.fill = GridBagConstraints.HORIZONTAL; gc.weightx = 1; mid.add(bar, gc);
+        bar.set(0, "Bereit");
+        b.add(mid, BorderLayout.CENTER);
+        b.add(versionTile, BorderLayout.EAST);
+        return b;
+    }
+
+    JComponent sidebar() {
+        JPanel s = new JPanel(new BorderLayout()); s.setOpaque(false); s.setPreferredSize(new Dimension(226, 10)); s.setBorder(new EmptyBorder(14, 0, 0, 0));
+        JPanel nav = new JPanel(); nav.setOpaque(false); nav.setLayout(new BoxLayout(nav, BoxLayout.Y_AXIS));
+        String[][] items = {{"Startseite", "Play", "play"}, {"Konto", "Profile", "user"}, {"Einstellungen", "Settings", "gear"}, {"Skins", "Cosmetics", "shirt"}, {"Mods", "Mods", "puzzle"}, {"XuroSMP", "About", "info"}};
+        for (String[] it : items) {
+            Sakura.Nav n = new Sakura.Nav(it[1], it[2], () -> tab(it[0]));
+            navs.put(it[0], n); nav.add(n); nav.add(Box.createVerticalStrut(14));
+        }
+        s.add(nav, BorderLayout.NORTH);
+        return s;
+    }
 
     JComponent header() {
         JPanel h = new JPanel(new BorderLayout()); h.setOpaque(false); h.setBorder(new EmptyBorder(14, 22, 4, 22));
@@ -100,27 +259,6 @@ public final class Ui {
         JPanel r = new JPanel(new GridBagLayout()); r.setOpaque(false); r.add(pill);
         h.add(r, BorderLayout.EAST);
         return h;
-    }
-
-    JComponent sidebar() {
-        JPanel s = new Glass(new BorderLayout(0, 8), 26, Widgets.EDGE); s.setPreferredSize(new Dimension(276, 10));
-        s.setBorder(new EmptyBorder(14, 12, 12, 12));
-        JPanel nav = new JPanel(); nav.setOpaque(false); nav.setLayout(new BoxLayout(nav, BoxLayout.Y_AXIS));
-        String[][] items = {{"Startseite", "home", null}, {"Versionen", "cube", null}, {"Einstellungen", "gear", null}, {"Skins", "shirt", null},
-                {"Mods", "puzzle", null}, {"Ressourcenpakete", "pack", null}, {"XuroSMP", "star", "Partner"}};
-        for (String[] it : items) {
-            Nav n = new Nav(it[0], it[1], it[2], () -> tab(it[0]));
-            navs.put(it[0], n); nav.add(n); nav.add(Box.createVerticalStrut(4));
-        }
-        s.add(nav, BorderLayout.NORTH);
-        JPanel bottom = new JPanel(); bottom.setOpaque(false); bottom.setLayout(new BoxLayout(bottom, BoxLayout.Y_AXIS));
-        profile.setAlignmentX(0f); bottom.add(profile); bottom.add(Box.createVerticalStrut(8));
-        JPanel soc = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0)); soc.setOpaque(false); soc.setAlignmentX(0f);
-        soc.add(new Btn("Discord", Kind.GHOST, () -> open(remote.discord)).size(12));
-        soc.add(new Btn("Website", Kind.GHOST, () -> open(remote.website)).size(12));
-        bottom.add(soc);
-        s.add(bottom, BorderLayout.SOUTH);
-        return s;
     }
 
     JComponent statusBar() {
@@ -211,8 +349,9 @@ public final class Ui {
     }
 
     static final class ServerTile extends JComponent {
-        volatile Servers.Status st;
+        volatile Servers.Status st; volatile JComponent link;
         ServerTile() { setPreferredSize(new Dimension(110, 22)); }
+        @Override public void repaint() { super.repaint(); JComponent l = link; if (l != null) l.repaint(); }
         @Override protected void paintComponent(Graphics g0) {
             Graphics2D g = (Graphics2D) g0.create(); Widgets.hq(g);
             Servers.Status s = st; Color c = s == null ? new Color(0x9D88B0) : s.online ? Widgets.OK : Widgets.BAD;
@@ -235,18 +374,15 @@ public final class Ui {
     }
 
     final class VersionTile extends Tile {
-        VersionTile() { addMouseListener(new java.awt.event.MouseAdapter() { public void mouseClicked(java.awt.event.MouseEvent e) { pickVersion(this_()); } }); }
+        VersionTile() { setPreferredSize(new Dimension(270, 62)); addMouseListener(new java.awt.event.MouseAdapter() { public void mouseClicked(java.awt.event.MouseEvent e) { pickVersion(this_()); } }); }
         JComponent this_() { return this; }
         @Override protected void paintComponent(Graphics g0) {
             super.paintComponent(g0);
             Graphics2D g = (Graphics2D) g0.create(); Widgets.hq(g);
             int h = getHeight();
-            g.setColor(new Color(0x5a3a22)); g.fillRoundRect(18, h / 2 - 22, 44, 44, 6, 6);
-            g.setColor(new Color(0x4cae3a)); g.fillRoundRect(18, h / 2 - 22, 44, 17, 6, 6);
-            g.setColor(new Color(0x6fd04e)); g.fillRect(24, h / 2 - 20, 12, 5);
-            Widgets.text(g, versions.isEmpty() || cfg.versionChosen || versions.get(0).equals(cfg.mcVersion) && !cfg.versionChosen ? (cfg.versionChosen ? "Version" : "Neueste Version") : "Version", 76, h / 2 - 6, Widgets.f(13.5f, false), Widgets.MUTED);
-            Widgets.text(g, cfg.mcVersion, 76, h / 2 + 18, Widgets.f(22, true), Color.WHITE);
-            Widgets.text(g, "▾", getWidth() - 34, h / 2 + 6, Widgets.f(18, true), Color.WHITE);
+            g.setColor(new Color(0x2ee66b)); g.fill(new Ellipse2D.Float(22, h / 2f - 6, 12, 12));
+            Widgets.text(g, "Minecraft " + cfg.mcVersion, 46, h / 2 + 6, Widgets.f(17, false), Color.WHITE);
+            Widgets.text(g, "⟳", getWidth() - 44, h / 2 + 8, Widgets.f(22, true), new Color(0xD8C4F0));
             g.dispose();
         }
     }
@@ -275,7 +411,8 @@ public final class Ui {
     /** Konto-Karte unten links. */
     final class Profile extends Glass {
         volatile Image head; String loadedFor = "";
-        Profile() { super(null, 22, Widgets.EDGE); setPreferredSize(new Dimension(250, 84)); setMaximumSize(new Dimension(Integer.MAX_VALUE, 84)); setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        Profile() { super(null, 18, Widgets.EDGE); setPreferredSize(new Dimension(280, 62)); setMaximumSize(new Dimension(Integer.MAX_VALUE, 62)); setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+            addMouseListener(new java.awt.event.MouseAdapter() { public void mouseEntered(java.awt.event.MouseEvent e) { hl = true; repaint(); } public void mouseExited(java.awt.event.MouseEvent e) { hl = false; repaint(); } });
             addMouseListener(new java.awt.event.MouseAdapter() { public void mouseClicked(java.awt.event.MouseEvent e) {
                 JPopupMenu m = new JPopupMenu();
                 JMenuItem a = new JMenuItem("Konto verwalten"); a.addActionListener(x -> tab("Konto")); m.add(a);
@@ -291,13 +428,13 @@ public final class Ui {
             Graphics2D g = (Graphics2D) g0.create(); Widgets.hq(g);
             int h = getHeight();
             Config.Account a = cfg.account();
-            Shape clip = new Ellipse2D.Float(14, h / 2f - 26, 52, 52); g.setClip(clip);
-            if (head != null) g.drawImage(head, 14, h / 2 - 26, 52, 52, null);
-            else { g.setColor(new Color(0xb98563)); g.fillRect(14, h / 2 - 26, 52, 52); g.setColor(new Color(0x4a2f1c)); g.fillRect(14, h / 2 - 26, 52, 16); g.setColor(new Color(0x682AA0)); g.fillRect(24, h / 2 - 4, 8, 8); g.fillRect(48, h / 2 - 4, 8, 8); }
-            g.setClip(null); Widgets.glow(g, clip, Widgets.EDGE2, 1.6f, 1);
-            Widgets.text(g, a == null ? "Nicht angemeldet" : a.name, 78, h / 2 - 4, Widgets.f(17, true), Color.WHITE);
-            g.setColor(a == null ? new Color(0x9D88B0) : Widgets.OK); g.fillOval(78, h / 2 + 8, 10, 10);
-            Widgets.text(g, a == null ? "Zum Anmelden klicken" : a.type.equals("microsoft") ? "Online" : "Offline-Konto", 94, h / 2 + 18, Widgets.f(13.5f, false), Widgets.MUTED);
+            Shape clip = new Ellipse2D.Float(12, h / 2f - 21, 42, 42); g.setClip(clip);
+            if (head != null) g.drawImage(head, 12, h / 2 - 21, 42, 42, null);
+            else { g.setColor(new Color(0xb98563)); g.fillRect(12, h / 2 - 21, 42, 42); g.setColor(new Color(0x4a2f1c)); g.fillRect(12, h / 2 - 21, 42, 13); g.setColor(new Color(0x682AA0)); g.fillRect(19, h / 2 - 4, 7, 7); g.fillRect(40, h / 2 - 4, 7, 7); }
+            g.setClip(null); Widgets.glow(g, clip, Widgets.EDGE2, 1.4f, 1);
+            Widgets.text(g, Widgets.clip(g.getFontMetrics(Widgets.f(16, true)), a == null ? "Nicht angemeldet" : a.name, getWidth() - 120), 66, h / 2 - 3, Widgets.f(16, true), Color.WHITE);
+            g.setColor(a == null ? new Color(0x9D88B0) : Widgets.OK); g.fillOval(66, h / 2 + 7, 9, 9);
+            Widgets.text(g, a == null ? "Zum Anmelden klicken" : a.type.equals("microsoft") ? "Online" : "Offline-Konto", 82, h / 2 + 16, Widgets.f(12.5f, false), Widgets.MUTED);
             Widgets.text(g, "▾", getWidth() - 30, h / 2 + 6, Widgets.f(16, true), Color.WHITE);
             g.dispose();
         }
@@ -305,48 +442,20 @@ public final class Ui {
 
     // ---------------------------------------------------------------- Startseite
     JComponent homePage() {
-        JPanel p = new JPanel(new BorderLayout(16, 0)); p.setOpaque(false);
-        JPanel mid = new JPanel(new BorderLayout(0, 12)); mid.setOpaque(false);
-        mid.add(new Hero(), BorderLayout.CENTER);
-        JPanel south = new JPanel(); south.setOpaque(false); south.setLayout(new BoxLayout(south, BoxLayout.Y_AXIS));
-        JPanel tiles = new JPanel(new GridLayout(1, 3, 14, 0)); tiles.setOpaque(false); tiles.setMaximumSize(new Dimension(Integer.MAX_VALUE, 84));
-        tiles.add(versionTile);
-        Tile folder = new Tile() {
-            @Override protected void paintComponent(Graphics g0) {
-                super.paintComponent(g0); Graphics2D g = (Graphics2D) g0.create(); Widgets.hq(g); int h = getHeight();
-                Widgets.icon(g, "folder", 18, h / 2f - 20, 40, new Color(0xF4E9FF));
-                Widgets.text(g, "Spielordner", 74, h / 2 - 4, Widgets.f(15, false), Color.WHITE);
-                Widgets.text(g, Widgets.clip(g.getFontMetrics(Widgets.f(13.5f, false)), "…/" + cfg.instance().getFileName(), getWidth() - 130), 74, h / 2 + 18, Widgets.f(13.5f, false), Widgets.MUTED);
-                Widgets.text(g, "↗", getWidth() - 36, h / 2 + 7, Widgets.f(20, true), Color.WHITE); g.dispose();
-            }
-        };
-        folder.addMouseListener(new java.awt.event.MouseAdapter() { public void mouseClicked(java.awt.event.MouseEvent e) { openFolder(); } });
-        tiles.add(folder); tiles.add(joinTile);
-        south.add(tiles); south.add(Box.createVerticalStrut(16));
-        playBtn = new PlayBtn(this::play); playBtn.setAlignmentX(0.5f); playBtn.setMaximumSize(new Dimension(560, 96));
-        south.add(playBtn);
-        mid.add(south, BorderLayout.SOUTH);
-        p.add(mid, BorderLayout.CENTER);
-
-        JPanel right = new JPanel(new GridBagLayout()); right.setOpaque(false); right.setPreferredSize(new Dimension(300, 10));
-        GridBagConstraints gc = new GridBagConstraints(); gc.gridx = 0; gc.fill = GridBagConstraints.BOTH; gc.weightx = 1;
-        Glass news = new Glass(new BorderLayout(0, 8), 24, Widgets.EDGE); news.setBorder(new EmptyBorder(14, 16, 14, 16));
-        JPanel nh = new JPanel(new BorderLayout()); nh.setOpaque(false);
-        nh.add(Widgets.lbl("Neuigkeiten", 19, true, Color.WHITE), BorderLayout.WEST);
-        news.add(nh, BorderLayout.NORTH);
+        JPanel p = new JPanel(new BorderLayout(14, 0)); p.setOpaque(false);
+        playBtn = new Sakura.Launch(this::play, this::launchMenu);
+        hint.setFont(Widgets.f(13, false)); hint.setForeground(new Color(0xCDB8E6)); hint.setHorizontalAlignment(SwingConstants.CENTER); hint.setText("Bereit für dein nächstes Abenteuer!");
+        p.add(new Sakura.HomeHero(playBtn, hint), BorderLayout.CENTER);
+        JPanel right = new JPanel(new BorderLayout(0, 8)); right.setOpaque(false); right.setPreferredSize(new Dimension(350, 10));
+        JPanel nh = new JPanel(new BorderLayout()); nh.setOpaque(false); nh.setBorder(new EmptyBorder(4, 6, 2, 6));
+        JLabel title = new JLabel("Neuigkeiten"); title.setFont(Widgets.f(26, true).deriveFont(Font.BOLD | Font.ITALIC)); title.setForeground(Color.WHITE);
+        nh.add(title, BorderLayout.WEST);
+        JLabel all = new JLabel("Alle anzeigen →"); all.setFont(Widgets.f(14, false)); all.setForeground(new Color(0xC59BFF)); all.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        all.addMouseListener(new java.awt.event.MouseAdapter() { public void mouseClicked(java.awt.event.MouseEvent e) { open(remote.website); } });
+        nh.add(all, BorderLayout.EAST);
+        right.add(nh, BorderLayout.NORTH);
         newsBox.setOpaque(false); newsBox.setLayout(new BoxLayout(newsBox, BoxLayout.Y_AXIS));
-        news.add(Widgets.scroll(newsBox), BorderLayout.CENTER);
-        gc.gridy = 0; gc.weighty = 1; right.add(news, gc);
-        Glass hl = new Glass(new BorderLayout(0, 6), 24, Widgets.EDGE) {
-            @Override protected void paintChildren(Graphics g) { super.paintChildren(g); }
-        };
-        hl.setBorder(new EmptyBorder(14, 16, 14, 16));
-        hl.add(Widgets.lbl("Highlights", 19, true, Color.WHITE), BorderLayout.NORTH);
-        JPanel list = new JPanel(); list.setOpaque(false); list.setLayout(new BoxLayout(list, BoxLayout.Y_AXIS));
-        for (String s : new String[]{"Perfekte Performance", "Exklusive XuroSMP-Features", "Regelmäßige Updates", "Eigene Modpacks mit Modrinth"}) list.add(highlight(s));
-        hl.add(list, BorderLayout.CENTER);
-        hl.setPreferredSize(new Dimension(300, 215)); hl.setMinimumSize(new Dimension(300, 215));
-        gc.gridy = 1; gc.weighty = 0; gc.insets = new Insets(14, 0, 0, 0); right.add(hl, gc);
+        right.add(Widgets.scroll(newsBox), BorderLayout.CENTER);
         p.add(right, BorderLayout.EAST);
         return p;
     }
@@ -366,13 +475,10 @@ public final class Ui {
 
     void refreshNews() {
         newsBox.removeAll();
+        int i = 0;
         for (Remote.News n : remote.news) {
-            JLabel t = Widgets.lbl(n.title, 16, true, Color.WHITE); t.setAlignmentX(0f);
-            JLabel x = new JLabel("<html><body style='width:250px'>" + esc(n.text) + "</body></html>");
-            x.setFont(Widgets.f(13.5f, false)); x.setForeground(Widgets.MUTED); x.setAlignmentX(0f);
-            newsBox.add(t); newsBox.add(Box.createVerticalStrut(4)); newsBox.add(x);
-            if (!n.date.isEmpty()) { JLabel d = Widgets.lbl(n.date, 12.5f, true, Widgets.EDGE2); d.setAlignmentX(0f); newsBox.add(Box.createVerticalStrut(6)); newsBox.add(d); }
-            newsBox.add(Box.createVerticalStrut(16));
+            Sakura.NewsCard c = new Sakura.NewsCard(n.title, n.text, n.date, i++, () -> open(remote.website));
+            c.setAlignmentX(0f); newsBox.add(c); newsBox.add(Box.createVerticalStrut(12));
         }
         newsBox.revalidate(); newsBox.repaint();
     }

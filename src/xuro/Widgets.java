@@ -14,8 +14,8 @@ public final class Widgets {
     private Widgets() {}
 
     // ------------------------------------------------------------ Farben
-    public static final Color BG0 = new Color(0x0D0315), BG1 = new Color(0x1D0731), PANEL = new Color(31, 8, 50, 225);
-    public static final Color EDGE = new Color(0x8D1FFF), EDGE2 = new Color(0x863BFF), TXT = Color.WHITE, MUTED = new Color(0xC49FE8);
+    public static final Color BG0 = new Color(0x0D0315), BG1 = new Color(0x1D0731), PANEL = new Color(16, 5, 30, 224);
+    public static final Color EDGE = new Color(0x7A2FD0), EDGE2 = new Color(0x9A52F0), TXT = Color.WHITE, MUTED = new Color(0xC49FE8);
     public static final Color OK = new Color(0x2ee66b), BAD = new Color(0xff5a6a), GOLD = new Color(0xffc23d);
 
     // ------------------------------------------------------------ Effekte
@@ -78,7 +78,7 @@ public final class Widgets {
             p[1] = anywhere ? r.nextFloat() : (snow ? -0.03f : 1.03f);
             float sz = 0.4f + r.nextFloat();
             p[3] = snow ? 1.4f + sz * 2.6f : 1.2f + sz * 2.2f;
-            p[2] = (snow ? 0.018f + sz * 0.03f : -(0.012f + sz * 0.028f));   // Anteil der Hoehe pro Sekunde
+            p[2] = (snow ? 0.018f + sz * 0.03f : 0.02f + sz * 0.03f);   // Anteil der Hoehe pro Sekunde (faellt)
             p[4] = r.nextFloat() * 6.28f; p[5] = 0.25f + r.nextFloat() * 0.6f;
         }
 
@@ -111,14 +111,19 @@ public final class Widgets {
                 if (snow) {
                     g.setColor(new Color(255, 255, 255, Math.min(255, al / 4))); g.fill(new Ellipse2D.Float(x - s * 1.8f, y - s * 1.8f, s * 3.6f, s * 3.6f));
                     g.setColor(new Color(255, 255, 255, Math.min(255, (int) (al * 1.25)))); g.fill(new Ellipse2D.Float(x - s / 2, y - s / 2, s, s));
-                } else {
-                    g.setColor(new Color(150, 60, 255, Math.min(255, al / 5))); g.fill(new Ellipse2D.Float(x - s * 2.4f, y - s * 2.4f, s * 4.8f, s * 4.8f));
-                    g.setColor(new Color(214, 170, 255, Math.min(255, al))); g.fill(new Ellipse2D.Float(x - s / 2, y - s / 2, s, s));
+                } else {   // Kirschbluetenblatt: dreht sich beim Fallen
+                    AffineTransform ot = g.getTransform(); g.translate(x, y); g.rotate(p[4] + t * (0.5 + p[5]));
+                    float pw = s * 1.5f, ph = s * (0.7f + 0.5f * (float) Math.abs(Math.sin(t * 1.3 + p[4])));
+                    g.setColor(new Color(255, 120, 190, Math.min(255, al / 4))); g.fill(new Ellipse2D.Float(-pw * 1.6f, -ph * 1.6f, pw * 3.2f, ph * 3.2f));
+                    g.setColor(new Color(255, 150, 205, Math.min(255, (int) (al * 1.1)))); g.fill(new Ellipse2D.Float(-pw / 2, -ph / 2, pw, ph));
+                    g.setTransform(ot);
                 }
             }
         }
 
-        static BufferedImage render(int w, int h) {
+        static BufferedImage render(int w, int h) { if (w > 0) return Sakura.scene(w, h);
+            return render0(w, h); }
+        static BufferedImage render0(int w, int h) {
             BufferedImage im = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
             Graphics2D g = im.createGraphics(); hq(g);
             g.setPaint(new GradientPaint(0, 0, BG0, 0, h, BG1)); g.fillRect(0, 0, w, h);
@@ -189,6 +194,9 @@ public final class Widgets {
                 p.lineTo(x + s * .08, y + s * .72); p.lineTo(x + s * .08, y + s * .28); p.closePath();
                 g.fill(p); g.setColor(new Color(31, 8, 50)); g.draw(new Line2D.Double(x + s * .5, y + s * .48, x + s * .5, y + s * .94));
                 g.draw(new Line2D.Double(x + s * .5, y + s * .48, x + s * .08, y + s * .28)); g.draw(new Line2D.Double(x + s * .5, y + s * .48, x + s * .92, y + s * .28)); break;
+            case "play": { Path2D t = new Path2D.Float(); t.moveTo(x + s * .18, y + s * .08); t.lineTo(x + s * .9, y + s * .5); t.lineTo(x + s * .18, y + s * .92); t.closePath(); g.fill(t); break; }
+            case "user": { g.fill(new Ellipse2D.Float(x + s * .3f, y + s * .06f, s * .4f, s * .4f)); g.fill(new Ellipse2D.Float(x + s * .12f, y + s * .52f, s * .76f, s * .7f)); break; }
+            case "info": { g.fill(new Ellipse2D.Float(x + s * .06f, y + s * .06f, s * .88f, s * .88f)); g.setColor(new Color(24, 6, 44)); g.fill(new Ellipse2D.Float(x + s * .43f, y + s * .2f, s * .14f, s * .14f)); g.fill(new RoundRectangle2D.Float(x + s * .43f, y + s * .42f, s * .14f, s * .34f, 3, 3)); break; }
             case "gear": {
                 Area a = new Area(new Ellipse2D.Float(x + s * .2f, y + s * .2f, s * .6f, s * .6f));
                 for (int i = 0; i < 8; i++) {
