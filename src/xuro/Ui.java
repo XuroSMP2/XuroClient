@@ -57,6 +57,7 @@ public final class Ui {
 
     /** Baut die gesamte Oberfläche in ein beliebiges JFrame (auch für Tests). */
     void build(JFrame fr) {
+        Widgets.EFFECTS = cfg.effects;
         Backdrop root = new Backdrop(new BorderLayout());
         root.add(header(), BorderLayout.NORTH);
         root.add(sidebar(), BorderLayout.WEST);
@@ -166,12 +167,30 @@ public final class Ui {
             g.setPaint(new GradientPaint(x, y, new Color(0xffffff), x + s, y + s, new Color(0x902AFF))); g.fill(a);
             Widgets.glow(g, a, new Color(0x863BFF), 1.4f, 3);
         }
+        /** Kleine Weihnachtsmuetze auf der rechten oberen Spitze des X. */
+        static void santaHat(Graphics2D g, float x, float y) {
+            AffineTransform old = g.getTransform();
+            g.translate(x, y); g.rotate(Math.toRadians(16));
+            Path2D hat = new Path2D.Float();
+            hat.moveTo(0, 34); hat.curveTo(4, 8, 26, -6, 52, -2); hat.curveTo(46, 8, 54, 22, 60, 34); hat.closePath();
+            g.setPaint(new GradientPaint(0, 0, new Color(0xff4a4a), 0, 34, new Color(0xc21f2c))); g.fill(hat);
+            g.setColor(Color.WHITE); g.fill(new RoundRectangle2D.Float(-5, 28, 70, 15, 15, 15));
+            g.fill(new Ellipse2D.Float(44, -12, 16, 16));
+            g.setTransform(old);
+        }
+
         @Override protected void paintComponent(Graphics g0) {
             Graphics2D g = (Graphics2D) g0.create(); Widgets.hq(g);
             int w = getWidth(), h = getHeight();
             float sc = Math.min(w / 780f, h / 340f);
             g.translate(w / 2f, 0); g.scale(sc, sc); g.translate(-390, 0);
+            double pu = 0.5 + 0.5 * Math.sin(Widgets.now() * 1.6);
+            if (Widgets.EFFECTS) {
+                g.setPaint(new RadialGradientPaint(new Point2D.Float(95, 105), 170, new float[]{0f, 1f}, new Color[]{new Color(150, 60, 255, (int) (50 + 50 * pu)), new Color(150, 60, 255, 0)}));
+                g.fill(new Ellipse2D.Float(-80, -65, 350, 340));
+            }
             drawX(g, 10, 20, 170);
+            if (Widgets.xmas()) santaHat(g, 150, 6);
             Font tf = Widgets.f(104, true).deriveFont(Font.BOLD | Font.ITALIC); g.setFont(tf);
             g.setColor(Color.WHITE); g.drawString("Xuro", 190, 150);
             int xw = g.getFontMetrics().stringWidth("Xuro");
@@ -206,7 +225,13 @@ public final class Ui {
 
     /** Auswahlfeld-Kachel der Startseite. */
     abstract static class Tile extends Glass {
-        Tile() { super(null, 20, Widgets.EDGE); setPreferredSize(new Dimension(200, 80)); setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR)); }
+        Tile() {
+            super(null, 20, Widgets.EDGE); setPreferredSize(new Dimension(200, 80)); setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+            addMouseListener(new java.awt.event.MouseAdapter() {
+                public void mouseEntered(java.awt.event.MouseEvent e) { hl = true; repaint(); }
+                public void mouseExited(java.awt.event.MouseEvent e) { hl = false; repaint(); }
+            });
+        }
     }
 
     final class VersionTile extends Tile {
@@ -235,7 +260,7 @@ public final class Ui {
             int w = getWidth(), h = getHeight();
             Widgets.glow(g, new Ellipse2D.Float(18, h / 2f - 20, 40, 40), Widgets.EDGE2, 2f, 1);
             g.setColor(Widgets.EDGE2); g.setStroke(new BasicStroke(2.4f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)); g.draw(new Line2D.Float(38, h / 2f, 48, h / 2f - 10)); g.fill(new Ellipse2D.Float(35, h / 2f - 3, 6, 6));
-            Widgets.text(g, "Direkt beitreten", 66, h / 2 - 4, Widgets.f(14.5f, true), Color.WHITE);
+            Widgets.text(g, "Auto-Join", 66, h / 2 - 4, Widgets.f(15f, true), Color.WHITE);
             Servers.Status s = status.st;
             Widgets.text(g, "IP: " + remote.serverHost, 66, h / 2 + 18, Widgets.f(11.5f, false), Widgets.MUTED);
             g.setColor(s != null && s.online ? Widgets.OK : s == null ? new Color(0x9D88B0) : Widgets.BAD); g.fillOval(70 + g.getFontMetrics(Widgets.f(11.5f, false)).stringWidth("IP: " + remote.serverHost) + 6, h / 2 + 9, 9, 9);
@@ -567,6 +592,7 @@ public final class Ui {
         JPanel chk = new JPanel(); chk.setOpaque(false); chk.setLayout(new BoxLayout(chk, BoxLayout.Y_AXIS)); chk.setAlignmentX(0f); chk.setMaximumSize(new Dimension(620, 400));
         chk.add(new Chk("Vollbild", "", cfg.fullscreen, false, v -> { cfg.fullscreen = v; cfg.save(); }));
         chk.add(new Chk("Direkt mit XuroSMP verbinden", "Nach dem Start springt Minecraft sofort auf den Server.", cfg.quickConnect, false, v -> { cfg.quickConnect = v; cfg.save(); joinTile.repaint(); }));
+        chk.add(new Chk("Animationen & Effekte", "Leuchtende Partikel, pulsierende Buttons und Schnee zur Weihnachtszeit.", cfg.effects, false, v -> { cfg.effects = v; Widgets.EFFECTS = v; cfg.save(); }));
         chk.add(new Chk("Launcher nach dem Start schließen", "", cfg.closeOnLaunch, false, v -> { cfg.closeOnLaunch = v; cfg.save(); }));
         col.add(chk); col.add(Box.createVerticalStrut(12));
         JPanel b = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0)); b.setOpaque(false); b.setAlignmentX(0f);

@@ -18,6 +18,20 @@ public final class Widgets {
     public static final Color EDGE = new Color(0x8D1FFF), EDGE2 = new Color(0x863BFF), TXT = Color.WHITE, MUTED = new Color(0xC49FE8);
     public static final Color OK = new Color(0x2ee66b), BAD = new Color(0xff5a6a), GOLD = new Color(0xffc23d);
 
+    // ------------------------------------------------------------ Effekte
+    /** Globaler Schalter fuer Animationen (Einstellungen). */
+    public static volatile boolean EFFECTS = true;
+    private static final long T0 = System.nanoTime();
+    /** Sekunden seit Programmstart - Takt fuer alle Animationen. */
+    public static double now() { return (System.nanoTime() - T0) / 1e9; }
+
+    /** Zur Weihnachtszeit (27.11. - 6.1.) faellt Schnee statt Glut zu steigen. */
+    public static boolean xmas() {
+        java.time.LocalDate d = java.time.LocalDate.now();
+        int m = d.getMonthValue(), t = d.getDayOfMonth();
+        return (m == 11 && t >= 27) || m == 12 || (m == 1 && t <= 6);
+    }
+
     public static void hq(Graphics2D g) {
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
@@ -50,7 +64,59 @@ public final class Widgets {
     /** Dunkelblauer Hintergrund mit Lichtstrahl und Block-Silhouette. */
     public static class Backdrop extends JPanel {
         private BufferedImage cache;
-        public Backdrop(LayoutManager lm) { super(lm); setOpaque(true); }
+        private final float[][] ps = new float[90][6];   // x, y, vy, size, phase, alpha
+        private final boolean snow = xmas();
+        private javax.swing.Timer timer; private long last = System.nanoTime();
+        public Backdrop(LayoutManager lm) {
+            super(lm); setOpaque(true);
+            Random r = new Random(5);
+            for (float[] p : ps) respawn(p, r, true);
+        }
+
+        private void respawn(float[] p, Random r, boolean anywhere) {
+            p[0] = r.nextFloat();
+            p[1] = anywhere ? r.nextFloat() : (snow ? -0.03f : 1.03f);
+            float sz = 0.4f + r.nextFloat();
+            p[3] = snow ? 1.4f + sz * 2.6f : 1.2f + sz * 2.2f;
+            p[2] = (snow ? 0.018f + sz * 0.03f : -(0.012f + sz * 0.028f));   // Anteil der Hoehe pro Sekunde
+            p[4] = r.nextFloat() * 6.28f; p[5] = 0.25f + r.nextFloat() * 0.6f;
+        }
+
+        @Override public void addNotify() {
+            super.addNotify();
+            timer = new javax.swing.Timer(40, e -> {
+                if (!EFFECTS || !isShowing()) return;
+                long n = System.nanoTime(); float dt = Math.min(0.2f, (n - last) / 1e9f); last = n;
+                Random r = new Random();
+                for (float[] p : ps) {
+                    p[1] += p[2] * dt; p[0] += (float) Math.sin(now() * 0.7 + p[4]) * 0.004f * dt * 6;
+                    if (p[1] < -0.05f || p[1] > 1.05f) respawn(p, r, false);
+                }
+                repaint();
+            });
+            last = System.nanoTime(); timer.start();
+        }
+        @Override public void removeNotify() { if (timer != null) timer.stop(); super.removeNotify(); }
+
+        private void paintParticles(Graphics2D g, int w, int h) {
+            double t = now();
+            // pulsierender Lichtstrahl
+            int a = (int) (26 + 22 * Math.sin(t * 1.3));
+            g.setPaint(new GradientPaint(w / 2f, 0, new Color(190, 140, 255, Math.max(0, a)), w / 2f, h * 0.6f, new Color(190, 140, 255, 0)));
+            g.fillRect(w / 2 - 26, 0, 52, (int) (h * 0.6));
+            for (float[] p : ps) {
+                float x = p[0] * w, y = p[1] * h, s = p[3];
+                float tw = (float) (0.6 + 0.4 * Math.sin(t * 2 + p[4]));
+                int al = (int) (255 * p[5] * tw);
+                if (snow) {
+                    g.setColor(new Color(255, 255, 255, Math.min(255, al / 4))); g.fill(new Ellipse2D.Float(x - s * 1.8f, y - s * 1.8f, s * 3.6f, s * 3.6f));
+                    g.setColor(new Color(255, 255, 255, Math.min(255, (int) (al * 1.25)))); g.fill(new Ellipse2D.Float(x - s / 2, y - s / 2, s, s));
+                } else {
+                    g.setColor(new Color(150, 60, 255, Math.min(255, al / 5))); g.fill(new Ellipse2D.Float(x - s * 2.4f, y - s * 2.4f, s * 4.8f, s * 4.8f));
+                    g.setColor(new Color(214, 170, 255, Math.min(255, al))); g.fill(new Ellipse2D.Float(x - s / 2, y - s / 2, s, s));
+                }
+            }
+        }
 
         static BufferedImage render(int w, int h) {
             BufferedImage im = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
@@ -89,19 +155,21 @@ public final class Widgets {
             if (w <= 0 || h <= 0) return;
             if (cache == null || cache.getWidth() != w || cache.getHeight() != h) cache = render(w, h);
             g.drawImage(cache, 0, 0, null);
+            if (EFFECTS) { Graphics2D g2 = (Graphics2D) g.create(); hq(g2); paintParticles(g2, w, h); g2.dispose(); }
         }
     }
 
     /** Dunkles Glas-Panel mit leuchtender Kontur. */
     public static class Glass extends JPanel {
-        private final int arc; private final Color edge;
+        private final int arc; private final Color edge; protected boolean hl;
         public Glass(LayoutManager lm) { this(lm, 22, EDGE); }
         public Glass(LayoutManager lm, int arc, Color edge) { super(lm); this.arc = arc; this.edge = edge; setOpaque(false); }
         @Override protected void paintComponent(Graphics g0) {
             Graphics2D g = (Graphics2D) g0.create(); hq(g);
             RoundRectangle2D s = new RoundRectangle2D.Float(2, 2, getWidth() - 5, getHeight() - 5, arc, arc);
             g.setColor(PANEL); g.fill(s);
-            glow(g, s, edge, 1.5f, 2);
+            if (hl) { g.setColor(new Color(160, 80, 255, 38)); g.fill(s); }
+            glow(g, s, hl ? new Color(0xB07CFF) : edge, hl ? 2f : 1.5f, hl ? 3 : 2);
             g.dispose();
         }
     }
@@ -298,6 +366,18 @@ public final class Widgets {
             g.setPaint(new GradientPaint(0, 10, a, 0, h - 10, b)); g.fill(in);
             g.setPaint(new GradientPaint(0, 10, new Color(255, 255, 255, 70), 0, h / 2f, new Color(255, 255, 255, 0)));
             g.fill(hex(18, 12, w - 37, h / 2f - 12, cut * .9f));
+            if (on && EFFECTS) {
+                double pu = 0.5 + 0.5 * Math.sin(now() * 2.2);
+                for (int i = 1; i <= 4; i++) { g.setColor(new Color(150, 60, 255, (int) ((10 + 26 * pu) / i))); g.setStroke(new BasicStroke(2f + i * 5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)); g.draw(in); }
+                double ph = (now() % 4.0) / 4.0;   // Glanz laeuft alle 4 s einmal ueber den Button
+                if (ph < 0.45 || hover) {
+                    double q = hover ? (now() % 1.1) / 1.1 : ph / 0.45;
+                    float sx = (float) (-w * 0.15 + q * w * 1.3);
+                    Shape old = g.getClip(); g.clip(in);
+                    g.setPaint(new LinearGradientPaint(sx - 70, 0, sx + 70, 0, new float[]{0f, .5f, 1f}, new Color[]{new Color(255, 255, 255, 0), new Color(255, 255, 255, hover ? 85 : 60), new Color(255, 255, 255, 0)}));
+                    g.fill(new Rectangle2D.Float(0, 0, w, h)); g.setClip(old);
+                }
+            }
             glow(g, in, on ? new Color(0xA36FFF) : new Color(0x674A80), 2.2f, on ? 4 : 0);
             glow(g, hex(8, 6, w - 17, h - 12, cut + 6), new Color(140, 30, 255, 150), 1.2f, on ? 2 : 0);
             // Play-Dreieck + Text

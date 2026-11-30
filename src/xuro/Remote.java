@@ -57,6 +57,8 @@ public final class Remote {
         f.entries.add(new Packs.Entry("entityculling", "Entity Culling", "mod", "Weniger Mobs zeichnen.", true, false));
         packs.add(f);
         news.add(new News("Willkommen im XuroClient", "Der Launcher installiert Minecraft, Fabric und erlaubte Mods für dich.", ""));
+        news.add(new News("Goldenes Geschenk", "Baue Erze ab: Goldnuggets, Goldbarren, Spawner und mit Glück das Goldene Geschenk mit täglichen Crates.", ""));
+        news.add(new News("Adventskalender", "Vom 1. bis 24. Dezember wartet jeden Tag eine Belohnung auf dich - nur am jeweiligen Tag abholbar.", ""));
     }
 
     /** Versucht die Online-Konfiguration zu laden; bei Fehlern bleiben die Standardwerte. */

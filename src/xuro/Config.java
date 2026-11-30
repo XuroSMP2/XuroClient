@@ -38,6 +38,7 @@ public final class Config {
     public int width = 1280, height = 720;
     public boolean fullscreen = false;
     public boolean quickConnect = true;
+    public boolean effects = true;   // Animationen: Partikel, Glow-Pulse, Schnee zur Weihnachtszeit
     public boolean closeOnLaunch = false;
     /** Hier die Azure-Client-ID eintragen (siehe README), dann müssen Spieler nichts eingeben. */
     public static final String DEFAULT_CLIENT_ID = "b04668ce-e7a4-41b5-a02b-bf5d77cbfa73";
@@ -82,6 +83,7 @@ public final class Config {
                 c.height = (int) Json.l(m.get("height"), c.height);
                 c.fullscreen = Json.b(m.get("fullscreen"), false);
                 c.quickConnect = Json.b(m.get("quickConnect"), true);
+                c.effects = Json.b(m.get("effects"), true);
                 c.closeOnLaunch = Json.b(m.get("closeOnLaunch"), false);
                 c.msClientId = Json.s(m.get("msClientId"), "");
                 c.activePack = Json.s(m.get("activePack"), "xurosmp");
@@ -108,7 +110,7 @@ public final class Config {
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("mcVersion", mcVersion); m.put("ramMb", ramMb); m.put("javaPath", javaPath);
             m.put("width", width); m.put("height", height); m.put("fullscreen", fullscreen);
-            m.put("quickConnect", quickConnect); m.put("closeOnLaunch", closeOnLaunch);
+            m.put("quickConnect", quickConnect); m.put("effects", effects); m.put("closeOnLaunch", closeOnLaunch);
             m.put("msClientId", msClientId); m.put("active", active);
             List<Object> acc = new ArrayList<>();
             for (Account a : accounts) acc.add(a.toMap());
