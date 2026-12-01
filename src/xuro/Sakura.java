@@ -274,7 +274,6 @@ public final class Sakura {
             Widgets.icon(g, ico, 26, (h - 30) / 2f, 30, sel ? Color.WHITE : new Color(0xC9B0E6));
             g.setFont(Widgets.f(20, true).deriveFont(Font.BOLD | Font.ITALIC)); g.setColor(sel ? Color.WHITE : new Color(0xD8C4F0));
             FontMetrics fm = g.getFontMetrics(); g.drawString(text, 74, (h - fm.getHeight()) / 2 + fm.getAscent());
-            if (isFocusOwner() && !sel) { g.setColor(new Color(255, 255, 255, 80)); g.draw(new RoundRectangle2D.Float(4, 5, w - 40, h - 10, 12, 12)); }
             g.dispose();
         }
     }

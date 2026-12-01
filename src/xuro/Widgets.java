@@ -495,10 +495,20 @@ public final class Widgets {
     }
 
     public static JTextField field(String text, int cols) {
-        JTextField fld = new JTextField(text, cols);
-        fld.setBackground(new Color(21, 5, 34)); fld.setForeground(Color.WHITE); fld.setCaretColor(Color.WHITE);
+        JTextField fld = new JTextField(text, cols) {
+            @Override protected void paintComponent(Graphics g0) {
+                Graphics2D g = (Graphics2D) g0.create(); hq(g);
+                int w = getWidth(), h = getHeight(); boolean fo = isFocusOwner();
+                RoundRectangle2D r = new RoundRectangle2D.Float(1, 1, w - 3, h - 3, 14, 14);
+                g.setPaint(new GradientPaint(0, 0, new Color(30, 9, 50, 235), 0, h, new Color(16, 4, 28, 240))); g.fill(r);
+                if (fo) { glow(g, r, new Color(0xB36BFF), 1.4f, 3); } else { g.setColor(new Color(0x5C2A96)); g.setStroke(new BasicStroke(1.2f)); g.draw(r); }
+                g.dispose(); super.paintComponent(g0);
+            }
+        };
+        fld.setOpaque(false); fld.setForeground(Color.WHITE); fld.setCaretColor(Color.WHITE);
         fld.setFont(f(14, false)); fld.setSelectionColor(new Color(0x821CF0));
-        fld.setBorder(new CompoundBorder(new LineBorder(EDGE, 1, true), new EmptyBorder(7, 10, 7, 10)));
+        fld.setBorder(new EmptyBorder(9, 13, 9, 13));
+        fld.addFocusListener(new java.awt.event.FocusAdapter() { public void focusGained(java.awt.event.FocusEvent e) { fld.repaint(); } public void focusLost(java.awt.event.FocusEvent e) { fld.repaint(); } });
         fld.setMaximumSize(new Dimension(Integer.MAX_VALUE, fld.getPreferredSize().height));
         return fld;
     }
@@ -514,7 +524,7 @@ public final class Widgets {
         JScrollPane sp = new JScrollPane(c); sp.setOpaque(false); sp.getViewport().setOpaque(false);
         sp.setBorder(BorderFactory.createEmptyBorder()); sp.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER); sp.getVerticalScrollBar().setUnitIncrement(18);
         sp.getVerticalScrollBar().setUI(new javax.swing.plaf.basic.BasicScrollBarUI() {
-            @Override protected void configureScrollBarColors() { thumbColor = new Color(0x6D1FB8); trackColor = new Color(0, 0, 0, 0); }
+            @Override protected void configureScrollBarColors() { thumbColor = new Color(0x8A35E0); trackColor = new Color(0, 0, 0, 0); }
             @Override protected JButton createDecreaseButton(int o) { return zero(); }
             @Override protected JButton createIncreaseButton(int o) { return zero(); }
             JButton zero() { JButton b = new JButton(); b.setPreferredSize(new Dimension(0, 0)); return b; }

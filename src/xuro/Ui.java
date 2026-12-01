@@ -614,15 +614,25 @@ public final class Ui {
         if (cfg.accounts.isEmpty()) { JLabel e = Widgets.sans("Noch kein Konto. Melde dich an, um zu spielen.", 14, Widgets.MUTED); e.setAlignmentX(0f); accBox.add(e); }
         for (int i = 0; i < cfg.accounts.size(); i++) {
             final int idx = i; Config.Account a = cfg.accounts.get(i);
-            JPanel r = new JPanel(new BorderLayout(10, 0)); r.setOpaque(false); r.setAlignmentX(0f);
-            r.setBorder(new EmptyBorder(3, 0, 3, 0)); r.setMaximumSize(new Dimension(620, 50));
-            boolean act = idx == cfg.active;
-            JLabel l = Widgets.lbl((act ? "▶ " : "   ") + a.name + (a.type.equals("microsoft") ? "   Microsoft" : "   Offline"), 15, act, Color.WHITE);
+            final boolean act = idx == cfg.active;
+            JPanel r = new JPanel(new BorderLayout(12, 0)) {
+                @Override protected void paintComponent(Graphics g0) {
+                    Graphics2D g = (Graphics2D) g0.create(); Widgets.hq(g);
+                    RoundRectangle2D rr = new RoundRectangle2D.Float(1, 1, getWidth() - 3, getHeight() - 3, 16, 16);
+                    g.setPaint(new GradientPaint(0, 0, act ? new Color(70, 24, 120, 200) : new Color(30, 10, 52, 200), getWidth(), 0, new Color(16, 5, 30, 200))); g.fill(rr);
+                    if (act) Widgets.glow(g, rr, new Color(0xB36BFF), 1.2f, 2); else { g.setColor(new Color(0x4A2280)); g.setStroke(new BasicStroke(1.1f)); g.draw(rr); }
+                    g.setColor(act ? new Color(0x35E07A) : new Color(0x7C6A98)); g.fill(new Ellipse2D.Float(16, getHeight() / 2f - 5, 10, 10));
+                    g.dispose(); super.paintComponent(g0);
+                }
+            };
+            r.setOpaque(false); r.setAlignmentX(0f); r.setBorder(new EmptyBorder(10, 38, 10, 12)); r.setMaximumSize(new Dimension(640, 58));
+            JPanel info = new JPanel(); info.setOpaque(false); info.setLayout(new BoxLayout(info, BoxLayout.Y_AXIS));
+            info.add(Widgets.lbl(a.name, 16, true, Color.WHITE)); info.add(Widgets.lbl((a.type.equals("microsoft") ? "Microsoft-Konto" : "Offline-Konto") + (act ? "  ·  aktiv" : ""), 12, false, Widgets.MUTED));
             JPanel b = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0)); b.setOpaque(false);
             if (!act) b.add(new Btn("Nutzen", Kind.GHOST, () -> { cfg.active = idx; cfg.save(); refreshAccounts(); }).size(12));
             b.add(new Btn("Entfernen", Kind.DANGER, () -> { cfg.accounts.remove(idx); cfg.active = 0; cfg.save(); refreshAccounts(); }).size(12));
-            r.add(l, BorderLayout.CENTER); r.add(b, BorderLayout.EAST);
-            accBox.add(r);
+            r.add(info, BorderLayout.CENTER); r.add(b, BorderLayout.EAST);
+            accBox.add(r); accBox.add(Box.createVerticalStrut(8));
         }
         Config.Account a = cfg.account();
         profile.load(a == null ? null : a.name); profile.repaint();
