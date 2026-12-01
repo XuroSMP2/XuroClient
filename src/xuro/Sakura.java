@@ -94,6 +94,58 @@ public final class Sakura {
         g.setClip(old);
     }
 
+
+    /** Samurai mit Strohhut, wehendem Umhang und Katana (Fusspunkt = 0,0; Hoehe ca. 150). */
+    static void samurai(Graphics2D g, double t) {
+        float wv = (float) Math.sin(t * 2.2), wv2 = (float) Math.sin(t * 2.2 + 1.3);
+        Color dark = new Color(16, 5, 30), mid = new Color(34, 12, 62), rim = new Color(190, 120, 255);
+        // Bodenschatten
+        g.setPaint(new RadialGradientPaint(new Point2D.Float(0, 2), 60, new float[]{0f, 1f}, new Color[]{new Color(0, 0, 0, 150), new Color(0, 0, 0, 0)}, MultipleGradientPaint.CycleMethod.NO_CYCLE));
+        g.fill(new Ellipse2D.Float(-60, -8, 120, 20));
+        // Umhang (animiert)
+        Path2D cape = new Path2D.Float(); cape.moveTo(-6, -112);
+        cape.curveTo(-34 - 4 * wv, -104, -70 - 10 * wv, -70, -104 - 12 * wv2, -22 + 4 * wv);
+        cape.lineTo(-92 - 10 * wv2, -4); cape.lineTo(-74 - 8 * wv, -16 + 3 * wv2); cape.lineTo(-58 - 6 * wv2, 0); cape.lineTo(-40, -14 + 2 * wv); cape.lineTo(-24, -2);
+        cape.lineTo(-2, -22); cape.closePath();
+        g.setPaint(new GradientPaint(0, -112, new Color(54, 18, 98), -90, 0, new Color(18, 5, 34))); g.fill(cape);
+        g.setColor(new Color(rim.getRed(), rim.getGreen(), rim.getBlue(), 120)); g.setStroke(new BasicStroke(1.3f)); g.draw(cape);
+        g.setColor(new Color(150, 80, 240, 90)); g.setStroke(new BasicStroke(1f));
+        for (int i = 0; i < 4; i++) g.draw(new QuadCurve2D.Float(-10 - i * 4, -100 + i * 6, -50 - i * 10 - 6 * wv, -60 + i * 8, -90 - i * 5 - 8 * wv2, -20 + i * 4));
+        // Beine / Hakama
+        Path2D leg = new Path2D.Float(); leg.moveTo(-22, -66); leg.lineTo(24, -66); leg.lineTo(34, -6); leg.lineTo(8, -6); leg.lineTo(2, -52); leg.lineTo(-4, -6); leg.lineTo(-30, -6); leg.closePath();
+        g.setPaint(new GradientPaint(-30, -66, mid, 34, -6, dark)); g.fill(leg);
+        g.setColor(new Color(8, 2, 16)); g.fill(new RoundRectangle2D.Float(-32, -9, 28, 9, 5, 5)); g.fill(new RoundRectangle2D.Float(6, -9, 30, 9, 5, 5));
+        g.setColor(new Color(120, 60, 200, 110)); g.setStroke(new BasicStroke(1f)); g.draw(new Line2D.Float(2, -52, 8, -10)); g.draw(new Line2D.Float(-4, -56, -16, -12));
+        // Oberkoerper
+        Path2D body = new Path2D.Float(); body.moveTo(-20, -112); body.lineTo(22, -112); body.lineTo(27, -62); body.lineTo(-24, -62); body.closePath();
+        g.setPaint(new GradientPaint(-24, -112, new Color(44, 15, 80), 27, -62, dark)); g.fill(body);
+        g.setColor(new Color(150, 60, 255)); g.fill(new Rectangle2D.Float(-25, -68, 53, 7));                                   // Obi
+        g.setColor(new Color(220, 170, 255, 200)); g.fill(new Rectangle2D.Float(-25, -68, 53, 1.5f));
+        g.setColor(new Color(170, 90, 255, 200)); g.setStroke(new BasicStroke(3f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g.draw(new Line2D.Float(-8, -100, 10, -80)); g.draw(new Line2D.Float(10, -100, -8, -80));                             // X-Wappen
+        // Schulterplatten
+        for (int i = 0; i < 3; i++) { g.setColor(i == 0 ? new Color(60, 22, 108) : new Color(36, 12, 68)); g.fill(new RoundRectangle2D.Float(-30 + i * 1.5f, -114 + i * 6, 16, 8, 4, 4)); g.fill(new RoundRectangle2D.Float(16 - i * 1.5f, -114 + i * 6, 16, 8, 4, 4)); }
+        g.setColor(rim); g.fill(new Rectangle2D.Float(31, -112, 1.6f, 6));
+        // Schal (animiert)
+        Path2D sc = new Path2D.Float(); sc.moveTo(-14, -118); sc.curveTo(-34, -124 - 3 * wv, -56, -112 + 6 * wv, -84 - 6 * wv2, -122 + 4 * wv); sc.lineTo(-80 - 6 * wv2, -108 + 3 * wv);
+        sc.curveTo(-56, -100 - 4 * wv, -34, -108, -12, -108); sc.closePath();
+        g.setPaint(new GradientPaint(-14, -118, new Color(190, 90, 255), -84, -112, new Color(110, 30, 210))); g.fill(sc);
+        // Kopf + Strohhut
+        g.setColor(new Color(26, 9, 46)); g.fill(new RoundRectangle2D.Float(-10, -132, 26, 24, 12, 12));
+        g.setColor(new Color(8, 2, 14)); g.fill(new Rectangle2D.Float(-9, -124, 24, 5));                                       // Schatten im Gesicht
+        g.setColor(new Color(255, 120, 200)); g.fill(new Rectangle2D.Float(2, -123, 4, 2)); g.fill(new Rectangle2D.Float(9, -123, 4, 2)); // glimmende Augen
+        Path2D hat = new Path2D.Float(); hat.moveTo(-46, -128); hat.quadTo(2, -140, 52, -128); hat.quadTo(24, -168, 3, -178); hat.quadTo(-22, -166, -46, -128); hat.closePath();
+        g.setPaint(new GradientPaint(0, -178, new Color(70, 26, 120), 0, -128, new Color(18, 6, 34))); g.fill(hat);
+        g.setColor(new Color(rim.getRed(), rim.getGreen(), rim.getBlue(), 170)); g.setStroke(new BasicStroke(1.2f)); g.draw(hat);
+        g.setColor(new Color(120, 60, 190, 90)); for (int i = -3; i <= 3; i++) g.draw(new Line2D.Float(3, -176, 3 + i * 13, -130));
+        // Katana
+        g.setColor(new Color(10, 3, 18)); g.setStroke(new BasicStroke(6.5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)); g.draw(new Line2D.Float(8, -66, 58, -16));
+        g.setColor(new Color(210, 170, 255, 210)); g.setStroke(new BasicStroke(1.4f)); g.draw(new Line2D.Float(9, -68, 59, -18));
+        g.setColor(Widgets.GOLD); g.fill(new Ellipse2D.Float(2, -72, 9, 9));
+        // Rimlight rechts
+        g.setPaint(new GradientPaint(0, -170, new Color(210, 150, 255, 220), 0, -6, new Color(150, 60, 255, 30))); g.fill(new Rectangle2D.Float(26, -112, 2f, 50)); g.fill(new Rectangle2D.Float(33, -66, 2f, 58));
+    }
+
     static void mist(Graphics2D g, int w, float y, float hh, int a) {
         g.setPaint(new LinearGradientPaint(0, y - hh, 0, y + hh, new float[]{0f, .5f, 1f}, new Color[]{new Color(170, 110, 255, 0), new Color(170, 110, 255, a), new Color(170, 110, 255, 0)}));
         g.fill(new Rectangle2D.Float(0, y - hh, w, hh * 2));
@@ -123,10 +175,15 @@ public final class Sakura {
         for (int i = 0; i < 90; i++) { g.setColor(new Color(255, 230, 255, 40 + r.nextInt(120))); float s = .6f + r.nextFloat() * 1.4f; g.fill(new Ellipse2D.Float(r.nextFloat() * w, r.nextFloat() * h * .5f, s, s)); }
         float m = Math.min(w, h * 1.4f);
         moon(g, w * .60f, h * .22f, m * .10f, 3);
+        { float mx = w * .60f, my = h * .22f; Random rr = new Random(11);
+          for (int i = 0; i < 9; i++) { double a = Math.toRadians(95 + i * 11 + rr.nextInt(6)); float len = h * 1.1f, sp = (float) Math.toRadians(2.5 + rr.nextInt(3));
+            Path2D ray = new Path2D.Float(); ray.moveTo(mx, my); ray.lineTo(mx + Math.cos(a - sp) * len, my + Math.sin(a - sp) * len); ray.lineTo(mx + Math.cos(a + sp) * len, my + Math.sin(a + sp) * len); ray.closePath();
+            g.setPaint(new GradientPaint(mx, my, new Color(200, 150, 255, 34), mx, my + len * .9f, new Color(200, 150, 255, 0))); g.fill(ray); } }
         for (int i = 0; i < 6; i++) { g.setColor(new Color(40, 10, 70, 70)); g.fill(new Ellipse2D.Float(r.nextFloat() * w - 120, h * (.1f + r.nextFloat() * .3f), 300 + r.nextFloat() * 300, 14 + r.nextFloat() * 20)); }
         ridge(g, w, h, h * .56f, 40, new Color(48, 16, 82, 190), 1);
         pagoda(g, w * .74f, h * .66f, m * .22f, 4, new Color(30, 8, 52), true);
         pagoda(g, w * .86f, h * .70f, m * .15f, 3, new Color(36, 10, 60), true);
+        im = blur(im, 3); g.dispose(); g = im.createGraphics(); hq(g);
         mist(g, w, h * .60f, h * .16f, 46);
         ridge(g, w, h, h * .68f, 34, new Color(28, 8, 50, 225), 2);
         pagoda(g, w * .57f, h * .74f, m * .12f, 3, new Color(22, 6, 40), true);
@@ -143,7 +200,14 @@ public final class Sakura {
         branch(g, br, -10, h * .10f, (float) Math.toRadians(18), m * .06f, 7, 4, wood, m * .011f);
         g.setPaint(new RadialGradientPaint(new Point2D.Float(w / 2f, h / 2f), Math.max(w, h) * .75f, new float[]{.45f, 1f}, new Color[]{new Color(5, 0, 12, 0), new Color(5, 0, 12, 190)}));
         g.fillRect(0, 0, w, h);
+        Random gr = new Random(5); for (int i = 0; i < w * h / 30; i++) { int a = gr.nextInt(24); g.setColor(gr.nextBoolean() ? new Color(255, 255, 255, a) : new Color(0, 0, 0, a * 2)); g.fillRect(gr.nextInt(w), gr.nextInt(h), 1, 1); }
         g.dispose(); return im;
+    }
+
+    static BufferedImage blur(BufferedImage src, int n) {
+        float[] k = new float[n * n]; java.util.Arrays.fill(k, 1f / (n * n));
+        java.awt.image.BufferedImage ex = new BufferedImage(src.getWidth(), src.getHeight(), BufferedImage.TYPE_INT_RGB);
+        Graphics2D eg = ex.createGraphics(); eg.drawImage(new java.awt.image.ConvolveOp(new java.awt.image.Kernel(n, n, k), java.awt.image.ConvolveOp.EDGE_NO_OP, null).filter(src, null), 0, 0, null); eg.dispose(); return ex;
     }
 
     /** Vorschaubild fuer News-Karten. */
@@ -291,26 +355,15 @@ public final class Sakura {
             Path2D cliff = new Path2D.Float(); cliff.moveTo(0, h * .62f); cliff.lineTo(w * .10f, h * .60f); cliff.lineTo(w * .20f, h * .66f); cliff.lineTo(w * .24f, h * .86f); cliff.lineTo(w * .30f, h); cliff.lineTo(0, h); cliff.closePath();
             g.setColor(new Color(10, 3, 18, 235)); g.fill(cliff);
             Widgets.glow(g, new Line2D.Float(0, h * .62f, w * .10f, h * .60f), new Color(150, 70, 255, 110), 1.2f, 2);
+            { Random cr = new Random(4); g.setColor(new Color(40, 14, 70, 120)); for (int i = 0; i < 26; i++) { float rx = cr.nextFloat() * w * .26f, ry = h * (.62f + cr.nextFloat() * .36f); g.fill(new Ellipse2D.Float(rx, ry, 6 + cr.nextFloat() * 22, 3 + cr.nextFloat() * 8)); }
+              g.setColor(new Color(60, 24, 100, 160)); for (int i = 0; i < 30; i++) { float gx = cr.nextFloat() * w * .11f; g.draw(new Line2D.Float(gx, h * .61f, gx + cr.nextFloat() * 6 - 3, h * .61f - 6 - cr.nextFloat() * 10)); } }
+            g.setPaint(new RadialGradientPaint(new Point2D.Float(w * .78f, h * .1f), h * .9f, new float[]{0f, 1f}, new Color[]{new Color(190, 130, 255, 46), new Color(190, 130, 255, 0)})); g.fillRect(0, 0, w, h);
             float cx = w * .12f, cy = h * .595f; // Fusspunkt
-            AffineTransform old = g.getTransform(); g.translate(cx, cy); g.scale(s * 1.55f, s * 1.55f);
-            Path2D cape = new Path2D.Float(); cape.moveTo(-2, -90); cape.curveTo(-40, -86, -78, -44, -98, 4); cape.lineTo(-54, -8); cape.lineTo(-30, 2); cape.lineTo(2, -10); cape.closePath();
-            g.setColor(new Color(26, 8, 48)); g.fill(cape); g.setColor(new Color(160, 80, 255, 150)); g.setStroke(new BasicStroke(1.4f)); g.draw(cape);
-            g.setColor(new Color(170, 90, 255, 190)); g.setStroke(new BasicStroke(4f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)); g.draw(new Line2D.Float(-56, -52, -34, -20)); g.draw(new Line2D.Float(-34, -52, -56, -20));
-            Path2D coat = new Path2D.Float(); coat.moveTo(-16, -98); coat.lineTo(22, -98); coat.lineTo(26, -50); coat.lineTo(34, -4); coat.lineTo(-26, -4); coat.lineTo(-20, -50); coat.closePath();
-            g.setColor(new Color(22, 7, 40)); g.fill(coat);
-            g.setColor(new Color(12, 3, 22)); g.fill(new Rectangle2D.Float(-24, -8, 22, 8)); g.fill(new Rectangle2D.Float(8, -8, 24, 8));       // Stiefel
-            g.setColor(new Color(150, 60, 255)); g.fill(new Rectangle2D.Float(-20, -62, 44, 5));                                              // Guertel
-            g.setColor(new Color(170, 90, 255, 190)); g.setStroke(new BasicStroke(3f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)); g.draw(new Line2D.Float(-8, -88, 10, -68)); g.draw(new Line2D.Float(10, -88, -8, -68)); // X auf dem Ruecken
-            g.setColor(new Color(18, 5, 34)); g.fill(new RoundRectangle2D.Float(-13, -134, 32, 38, 14, 14));                                    // Kopf mit Kapuze
-            g.setColor(new Color(8, 2, 14)); g.fill(new RoundRectangle2D.Float(-15, -138, 36, 16, 12, 12));
-            Path2D scarf = new Path2D.Float(); scarf.moveTo(-14, -98); scarf.curveTo(-34, -102, -52, -92, -70, -100); scarf.lineTo(-66, -90); scarf.curveTo(-48, -84, -32, -88, -12, -88); scarf.closePath();
-            g.setColor(new Color(140, 50, 235)); g.fill(scarf);
-            g.setColor(new Color(170, 90, 255, 210)); g.fill(new Rectangle2D.Float(21, -130, 2.5f, 30)); g.fill(new Rectangle2D.Float(25, -98, 2.5f, 50)); // Rimlight
-            g.setColor(new Color(12, 3, 22)); g.setStroke(new BasicStroke(6f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)); g.draw(new Line2D.Float(14, -56, 52, -22));   // Schwert
-            g.setColor(new Color(200, 160, 255, 200)); g.setStroke(new BasicStroke(1.6f)); g.draw(new Line2D.Float(15, -58, 53, -24));
+            AffineTransform old = g.getTransform(); g.translate(cx, cy); g.scale(s * 1.95f, s * 1.95f);
+            samurai(g, Widgets.now());
             g.setTransform(old);
             // Logo
-            float lx = w * .50f, ly = h * .24f, sc = Math.min(w / 700f, h / 540f);
+            float lx = w * .55f, ly = h * .24f, sc = Math.min(w / 700f, h / 540f);
             g.translate(lx, ly); g.scale(sc, sc);
             Font f = Widgets.f(92, true).deriveFont(Font.BOLD | Font.ITALIC); g.setFont(f);
             int xw = g.getFontMetrics().stringWidth("Xuro"), cw = g.getFontMetrics().stringWidth("Client"), tot = xw + cw;
