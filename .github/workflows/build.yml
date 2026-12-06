@@ -53,7 +53,9 @@ jobs:
         shell: bash
         run: |
           cd dist
+          ls
           if [ "${{ matrix.name }}" = "Windows" ]; then 7z a -tzip ../XuroClient-Windows.zip XuroClient >/dev/null
+          elif [ "${{ matrix.name }}" = "macOS" ]; then ditto -c -k --sequesterRsrc --keepParent XuroClient.app ../XuroClient-macOS.zip
           else zip -qry ../XuroClient-${{ matrix.name }}.zip XuroClient; fi
       - uses: actions/upload-artifact@v4
         with: { name: 'XuroClient-${{ matrix.name }}', path: 'XuroClient-${{ matrix.name }}.zip' }
