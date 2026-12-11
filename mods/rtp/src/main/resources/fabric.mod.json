@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "xurortpsearcher",
+  "version": "${version}",
+  "name": "XuroRTP Searcher",
+  "description": "Sucht automatisch per /rtp nach einem Biom und stoppt, sobald du darin landest.",
+  "authors": [
+    "XuroSMP"
+  ],
+  "contact": {
+    "homepage": "https://xuroweb.netlify.app/mods"
+  },
+  "license": "All-Rights-Reserved",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "xuro.mods.rtp.XuroRtpSearcher"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.4",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
