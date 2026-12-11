@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "xurosprint",
+  "version": "${version}",
+  "name": "XuroSprint",
+  "description": "Dauersprint per Umschalter (Standard: V). Zeigt den Status unten links an.",
+  "authors": [
+    "XuroSMP"
+  ],
+  "contact": {
+    "homepage": "https://xuroweb.netlify.app/mods"
+  },
+  "license": "All-Rights-Reserved",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "xuro.mods.sprint.XuroSprint"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.4",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

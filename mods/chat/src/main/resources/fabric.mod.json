@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "xurochat",
+  "version": "${version}",
+  "name": "XuroChat",
+  "description": "Ping-Ton, wenn dein Name im Chat auftaucht. Hilft, Nachrichten an dich nicht zu verpassen.",
+  "authors": [
+    "XuroSMP"
+  ],
+  "contact": {
+    "homepage": "https://xuroweb.netlify.app/mods"
+  },
+  "license": "All-Rights-Reserved",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "xuro.mods.chat.XuroChat"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.4",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "xurohud",
+  "version": "${version}",
+  "name": "XuroHUD",
+  "description": "FPS, Ping, CPS und Rüstungshaltbarkeit als kleine Anzeige. Taste H schaltet sie an und aus.",
+  "authors": [
+    "XuroSMP"
+  ],
+  "contact": {
+    "homepage": "https://xuroweb.netlify.app/mods"
+  },
+  "license": "All-Rights-Reserved",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "xuro.mods.hud.XuroHud"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.4",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

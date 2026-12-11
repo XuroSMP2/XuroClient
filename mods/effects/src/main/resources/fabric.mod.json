@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "xuroeffects",
+  "version": "${version}",
+  "name": "XuroEffects",
+  "description": "Zeigt aktive Tränke mit Restzeit und die Anzahl deiner Totems an.",
+  "authors": [
+    "XuroSMP"
+  ],
+  "contact": {
+    "homepage": "https://xuroweb.netlify.app/mods"
+  },
+  "license": "All-Rights-Reserved",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "xuro.mods.effects.XuroEffects"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.4",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

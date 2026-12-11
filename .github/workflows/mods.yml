@@ -1,0 +1,27 @@
+name: Build XuroMods
+
+on:
+  push:
+    branches: [main]
+    paths: ['mods/**', '.github/workflows/mods.yml']
+  workflow_dispatch:
+
+jobs:
+  mods:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.12' }
+      - name: Mods bauen
+        working-directory: mods
+        run: gradle build --no-daemon
+      - name: Jars sammeln
+        run: |
+          mkdir dist
+          cp mods/*/build/libs/xuro-*-1.0.0.jar dist/
+          ls -la dist
+      - uses: actions/upload-artifact@v4
+        with: { name: XuroMods, path: dist/*.jar }
