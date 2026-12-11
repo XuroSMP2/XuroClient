@@ -6,6 +6,9 @@ on:
     paths: ['mods/**', '.github/workflows/mods.yml']
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   mods:
     runs-on: ubuntu-latest
@@ -25,3 +28,9 @@ jobs:
           ls -la dist
       - uses: actions/upload-artifact@v4
         with: { name: XuroMods, path: dist/*.jar }
+      - name: Release "mods-latest" aktualisieren
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete mods-latest --yes --cleanup-tag || true
+          gh release create mods-latest dist/*.jar --title "XuroSMP Mods" --notes "Client-Mods fuer XuroSMP (Fabric, Minecraft 1.21.4). Download-Seite: https://xuroweb.netlify.app/mods" --latest=false
