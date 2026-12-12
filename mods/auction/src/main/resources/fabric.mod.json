@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "xuroauktion",
+  "version": "${version}",
+  "name": "XuroAuktion",
+  "description": "Auktions-HUD fuer XuroSMP (erkennt /pay-Gebote, zeigt Live-Gebote und den Gewinner) und XuroMarket-Preise im Item-Tooltip.",
+  "authors": [
+    "XuroSMP"
+  ],
+  "contact": {
+    "homepage": "https://xuroweb.netlify.app/mods"
+  },
+  "license": "All-Rights-Reserved",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "xuro.mods.auction.XuroAuktion"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.4",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
