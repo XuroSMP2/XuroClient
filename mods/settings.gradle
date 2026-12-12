@@ -6,4 +6,4 @@ pluginManagement {
     }
 }
 rootProject.name = 'xuro-mods'
-include 'hud', 'zoom', 'sprint', 'chat', 'effects', 'rtp'
+include 'hud', 'zoom', 'sprint', 'chat', 'effects', 'rtp', 'crystal', 'keys', 'info', 'items'

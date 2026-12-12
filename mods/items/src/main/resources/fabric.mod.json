@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "xuroitems",
+  "version": "${version}",
+  "name": "XuroItems",
+  "description": "Item-HUD: zeigt Perlen, goldene Äpfel, XP-Flaschen, Pfeile und mehr mit Symbol und Anzahl.",
+  "authors": [
+    "XuroSMP"
+  ],
+  "contact": {
+    "homepage": "https://xuroweb.netlify.app/mods"
+  },
+  "license": "All-Rights-Reserved",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "xuro.mods.items.XuroItems"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.4",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "xuroinfo",
+  "version": "${version}",
+  "name": "XuroInfo",
+  "description": "Info-HUD mit Koordinaten, Biom, Himmelsrichtung und Uhrzeit. Taste I schaltet es um.",
+  "authors": [
+    "XuroSMP"
+  ],
+  "contact": {
+    "homepage": "https://xuroweb.netlify.app/mods"
+  },
+  "license": "All-Rights-Reserved",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "xuro.mods.info.XuroInfo"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.4",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

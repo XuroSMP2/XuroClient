@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "xurokeys",
+  "version": "${version}",
+  "name": "XuroKeys",
+  "description": "Tasten-Anzeige: WASD, Springen, Maustasten und CPS als HUD.",
+  "authors": [
+    "XuroSMP"
+  ],
+  "contact": {
+    "homepage": "https://xuroweb.netlify.app/mods"
+  },
+  "license": "All-Rights-Reserved",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "xuro.mods.keys.XuroKeys"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.4",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
