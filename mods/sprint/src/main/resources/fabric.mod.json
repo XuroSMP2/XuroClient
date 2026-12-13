@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "id": "xurosprint",
   "version": "${version}",
-  "name": "XuroSprint",
+  "name": "SquizyySprint",
   "description": "Dauersprint per Umschalter (Standard: V). Zeigt den Status unten links an.",
   "authors": [
-    "XuroSMP"
+    "SquizyySMP"
   ],
   "contact": {
     "homepage": "https://xuroweb.netlify.app/mods"

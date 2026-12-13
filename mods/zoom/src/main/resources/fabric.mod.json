@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "id": "xurozoom",
   "version": "${version}",
-  "name": "XuroZoom",
+  "name": "SquizyyZoom",
   "description": "Zoom auf Tastendruck (Standard: C halten). Kein Vorteil durch Sichtweite, nur der Bildausschnitt wird kleiner.",
   "authors": [
-    "XuroSMP"
+    "SquizyySMP"
   ],
   "contact": {
     "homepage": "https://xuroweb.netlify.app/mods"

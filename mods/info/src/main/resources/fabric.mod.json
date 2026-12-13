@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "id": "xuroinfo",
   "version": "${version}",
-  "name": "XuroInfo",
+  "name": "SquizyyInfo",
   "description": "Info-HUD mit Koordinaten, Biom, Himmelsrichtung und Uhrzeit. Taste I schaltet es um.",
   "authors": [
-    "XuroSMP"
+    "SquizyySMP"
   ],
   "contact": {
     "homepage": "https://xuroweb.netlify.app/mods"

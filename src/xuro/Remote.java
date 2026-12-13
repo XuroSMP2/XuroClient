@@ -21,7 +21,7 @@ public final class Remote {
         News(String t, String x, String d) { title = t; text = x; date = d; }
     }
 
-    public String serverName = "XuroSMP";
+    public String serverName = "SquizyySMP";
     public String serverHost = "xurosmp.daronlo.com";
     public int serverPort = 25565;
     public String discord = "https://discord.gg/snQvzggK7q";
@@ -30,7 +30,7 @@ public final class Remote {
     public final List<News> news = new ArrayList<>();
 
     public Remote() {
-        Packs.Pack x = new Packs.Pack("xurosmp", "XuroSMP", "Das perfekte Pack für XuroSMP: Performance, Komfort, Voice Chat und weniger Bildschirmstörung.", true);
+        Packs.Pack x = new Packs.Pack("xurosmp", "SquizyySMP", "Das perfekte Pack für SquizyySMP: Performance, Komfort, Voice Chat und weniger Bildschirmstörung.", true);
         x.entries.add(new Packs.Entry("fabric-api", "Fabric API", "mod", "Grundlage für fast alle Mods. Muss an bleiben.", true, true));
         x.entries.add(new Packs.Entry("sodium", "Sodium", "mod", "Deutlich mehr FPS durch neue Grafik-Engine.", true, false));
         x.entries.add(new Packs.Entry("lithium", "Lithium", "mod", "Weniger Lag bei Spiellogik und Weltberechnung.", true, false));

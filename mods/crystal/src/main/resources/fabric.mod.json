@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "id": "xurocrystal",
   "version": "${version}",
-  "name": "XuroCrystal Optimizer",
+  "name": "SquizyyCrystal Optimizer",
   "description": "Entfernt einen Endkristall sofort beim Schlag aus deiner Anzeige (kein Warten auf den Server) und zeigt Kristall- und Obsidian-Vorrat an. Taste K schaltet ihn um.",
   "authors": [
-    "XuroSMP"
+    "SquizyySMP"
   ],
   "contact": {
     "homepage": "https://xuroweb.netlify.app/mods"

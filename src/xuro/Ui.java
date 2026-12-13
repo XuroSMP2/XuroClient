@@ -73,7 +73,7 @@ public final class Ui {
         packPages.add(mods); packPages.add(res);
         center.add(wrap(mods), "Mods");
         center.add(wrap(res), "Ressourcenpakete");
-        center.add(partnerPage(), "XuroSMP");
+        center.add(partnerPage(), "SquizyySMP");
         center.add(accountPage(), "Konto");
         center.add(consolePage(), "Konsole");
         JPanel c = new JPanel(new BorderLayout()); c.setOpaque(false); c.setBorder(new EmptyBorder(6, 8, 4, 14)); c.add(center);
@@ -99,7 +99,7 @@ public final class Ui {
                 Sakura.brushText(g, "Xuro", 84, 50, 40, new Color(0xFFFFFF), new Color(0xD9B8FF), true);
                 int xw = g.getFontMetrics().stringWidth("Xuro");
                 Sakura.brushText(g, "Client", 84 + xw, 50, 40, new Color(0xB45CFF), new Color(0x7A1FE0), true);
-                g.setFont(Widgets.f(13, false)); g.setColor(new Color(0xE2D2F6)); g.drawString("by XuroSMP", 170, 72);
+                g.setFont(Widgets.f(13, false)); g.setColor(new Color(0xE2D2F6)); g.drawString("by SquizyySMP", 170, 72);
                 g.dispose();
             }
         };
@@ -117,7 +117,7 @@ public final class Ui {
         accChip = acc; r.add(acc);
         Sakura.Chip srv = new Sakura.Chip(190, 56, (g, w, hh) -> {
             Sakura.drawX(g, 14, hh / 2f - 15, 30);
-            g.setFont(Widgets.f(16, false)); g.setColor(Color.WHITE); g.drawString("XuroSMP", 56, hh / 2 + 6);
+            g.setFont(Widgets.f(16, false)); g.setColor(Color.WHITE); g.drawString("SquizyySMP", 56, hh / 2 + 6);
             Servers.Status s = status.st; g.setColor(s != null && s.online ? Widgets.OK : s == null ? new Color(0x9D88B0) : Widgets.BAD); g.fill(new Ellipse2D.Float(w - 52, hh / 2f - 4, 8, 8));
             g.setFont(Widgets.f(14, true)); g.setColor(Color.WHITE); g.drawString("▾", w - 30, hh / 2 + 6);
         }, () -> serverMenu());
@@ -159,7 +159,7 @@ public final class Ui {
 
     void serverMenu() {
         JPopupMenu m = new JPopupMenu();
-        m.add(mi("XuroSMP-Seite", () -> tab("XuroSMP")));
+        m.add(mi("SquizyySMP-Seite", () -> tab("SquizyySMP")));
         m.add(mi("Server-IP kopieren (" + remote.serverHost + ")", () -> Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new StringSelection(remote.serverHost), null)));
         m.add(mi("Discord", () -> open(remote.discord))); m.add(mi("Website", () -> open(remote.website)));
         m.show(srvChip, srvChip.getWidth() - m.getPreferredSize().width, srvChip.getHeight());
@@ -184,7 +184,7 @@ public final class Ui {
     void launchMenu() {
         JPopupMenu m = new JPopupMenu();
         m.add(mi("Minecraft-Version wählen", () -> pickVersion(playBtn)));
-        JCheckBoxMenuItem aj = new JCheckBoxMenuItem("Direkt mit XuroSMP verbinden", cfg.quickConnect); aj.setFont(Widgets.f(14, true));
+        JCheckBoxMenuItem aj = new JCheckBoxMenuItem("Direkt mit SquizyySMP verbinden", cfg.quickConnect); aj.setFont(Widgets.f(14, true));
         aj.addActionListener(e -> { cfg.quickConnect = aj.isSelected(); cfg.save(); joinTile.repaint(); }); m.add(aj);
         m.add(mi("Modpack wählen", () -> tab("Mods"))); m.add(mi("Spielordner öffnen", this::openFolder));
         m.show(playBtn, playBtn.getWidth() - m.getPreferredSize().width, playBtn.getHeight());
@@ -233,7 +233,7 @@ public final class Ui {
     JComponent sidebar() {
         JPanel s = new JPanel(new BorderLayout()); s.setOpaque(false); s.setPreferredSize(new Dimension(226, 10)); s.setBorder(new EmptyBorder(14, 0, 0, 0));
         JPanel nav = new JPanel(); nav.setOpaque(false); nav.setLayout(new BoxLayout(nav, BoxLayout.Y_AXIS));
-        String[][] items = {{"Startseite", "Play", "play"}, {"Konto", "Profile", "user"}, {"Einstellungen", "Settings", "gear"}, {"Skins", "Cosmetics", "shirt"}, {"Mods", "Mods", "puzzle"}, {"XuroSMP", "About", "info"}};
+        String[][] items = {{"Startseite", "Play", "play"}, {"Konto", "Profile", "user"}, {"Einstellungen", "Settings", "gear"}, {"Skins", "Cosmetics", "shirt"}, {"Mods", "Mods", "puzzle"}, {"SquizyySMP", "About", "info"}};
         for (String[] it : items) {
             Sakura.Nav n = new Sakura.Nav(it[1], it[2], () -> tab(it[0]));
             navs.put(it[0], n); nav.add(n); nav.add(Box.createVerticalStrut(14));
@@ -254,7 +254,7 @@ public final class Ui {
             public int getIconWidth() { return 34; } public int getIconHeight() { return 30; } });
         pill.add(hs);
         JPanel tx = new JPanel(); tx.setOpaque(false); tx.setLayout(new BoxLayout(tx, BoxLayout.Y_AXIS));
-        tx.add(Widgets.sans("Offizielle Partnerschaft mit", 12.5f, Widgets.MUTED)); tx.add(Widgets.lbl("XuroSMP", 20, true, Color.WHITE));
+        tx.add(Widgets.sans("Offizielle Partnerschaft mit", 12.5f, Widgets.MUTED)); tx.add(Widgets.lbl("SquizyySMP", 20, true, Color.WHITE));
         pill.add(tx);
         JPanel r = new JPanel(new GridBagLayout()); r.setOpaque(false); r.add(pill);
         h.add(r, BorderLayout.EAST);
@@ -264,7 +264,7 @@ public final class Ui {
     JComponent statusBar() {
         JPanel b = new JPanel(new BorderLayout(18, 0)); b.setOpaque(false); b.setBorder(new EmptyBorder(4, 40, 12, 40));
         JPanel l = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0)); l.setOpaque(false);
-        statusText = Widgets.sans("Serverstatus (XuroSMP):", 14, Color.WHITE); l.add(statusText); l.add(status);
+        statusText = Widgets.sans("Serverstatus (SquizyySMP):", 14, Color.WHITE); l.add(statusText); l.add(status);
         b.add(l, BorderLayout.WEST);
         bar.setPreferredSize(new Dimension(300, 24)); JPanel bw = new JPanel(new GridBagLayout()); bw.setOpaque(false);
         GridBagConstraints gc = new GridBagConstraints(); gc.fill = GridBagConstraints.HORIZONTAL; gc.weightx = 1; bw.add(bar, gc);
@@ -559,7 +559,7 @@ public final class Ui {
         };
         body.add(view, BorderLayout.CENTER);
         JPanel r = new JPanel(); r.setOpaque(false); r.setLayout(new BoxLayout(r, BoxLayout.Y_AXIS)); r.setPreferredSize(new Dimension(320, 10));
-        JLabel t = new JLabel("<html><body style='width:290px'>Skins werden bei Mojang verwaltet und gelten überall, auch auf XuroSMP. Ändere deinen Skin auf minecraft.net, beim nächsten Start ist er da.</body></html>");
+        JLabel t = new JLabel("<html><body style='width:290px'>Skins werden bei Mojang verwaltet und gelten überall, auch auf SquizyySMP. Ändere deinen Skin auf minecraft.net, beim nächsten Start ist er da.</body></html>");
         t.setFont(Widgets.f(14, false)); t.setForeground(Widgets.MUTED); t.setAlignmentX(0f); r.add(t); r.add(Box.createVerticalStrut(18));
         Btn a = new Btn("Skin bei Mojang ändern", Kind.PRIMARY, () -> open("https://www.minecraft.net/profile/skin")).size(14); a.setAlignmentX(0f); r.add(a); r.add(Box.createVerticalStrut(10));
         Btn b = new Btn("Skins auf NameMC suchen", Kind.GHOST, () -> open("https://namemc.com/minecraft-skins")).size(14); b.setAlignmentX(0f); r.add(b); r.add(Box.createVerticalStrut(10));
@@ -576,7 +576,7 @@ public final class Ui {
     // ---------------------------------------------------------------- Partner
     JComponent partnerPage() {
         JPanel col = new JPanel(); col.setOpaque(false); col.setLayout(new BoxLayout(col, BoxLayout.Y_AXIS));
-        JLabel t = new JLabel("<html><body style='width:640px'>XuroClient ist der offizielle Launcher von XuroSMP. Er installiert Minecraft mit Fabric, lädt das passende Modpack mit Performance-Mods, Simple Voice Chat, Low Fire und Low Shield, trägt den Server in deine Serverliste ein und verbindet dich auf Wunsch direkt.</body></html>");
+        JLabel t = new JLabel("<html><body style='width:640px'>XuroClient ist der offizielle Launcher von SquizyySMP. Er installiert Minecraft mit Fabric, lädt das passende Modpack mit Performance-Mods, Simple Voice Chat, Low Fire und Low Shield, trägt den Server in deine Serverliste ein und verbindet dich auf Wunsch direkt.</body></html>");
         t.setFont(Widgets.f(15, false)); t.setForeground(Color.WHITE); t.setAlignmentX(0f); col.add(t); col.add(Box.createVerticalStrut(18));
         JPanel row = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0)); row.setOpaque(false); row.setAlignmentX(0f);
         row.add(new Btn("Jetzt spielen", Kind.PRIMARY, () -> { tab("Startseite"); play(); }).size(15)); row.add(Box.createHorizontalStrut(10));
@@ -585,7 +585,7 @@ public final class Ui {
         col.add(row); col.add(Box.createVerticalStrut(24));
         JLabel ip = Widgets.lbl("Server-IP:  " + remote.serverHost, 16, true, Widgets.EDGE2); ip.setAlignmentX(0f); col.add(ip); col.add(Box.createVerticalStrut(14));
         for (String s : new String[]{"Perfekte Performance durch Sodium, Lithium und FerriteCore", "Proximity-Voice-Chat mit Simple Voice Chat", "Weniger Bildschirmstörung durch Low Fire und Low Shield", "Eigene Modpacks erstellen und über Modrinth erweitern"}) { JComponent h = highlight(s); h.setAlignmentX(0f); col.add(h); }
-        return page("XuroSMP", "Offizielle Partnerschaft", col);
+        return page("SquizyySMP", "Offizielle Partnerschaft", col);
     }
 
     // ---------------------------------------------------------------- Konto
@@ -599,7 +599,7 @@ public final class Ui {
         col.add(btns); col.add(Box.createVerticalStrut(10));
         authBox.setOpaque(false); authBox.setLayout(new BoxLayout(authBox, BoxLayout.Y_AXIS)); authBox.setAlignmentX(0f);
         col.add(authBox); col.add(Box.createVerticalStrut(14));
-        JLabel n = new JLabel("<html><body style='width:640px'>Offline-Konten funktionieren nur auf Servern ohne Mojang-Anmeldung. XuroSMP braucht in der Regel ein Microsoft-Konto mit Minecraft Java.</body></html>");
+        JLabel n = new JLabel("<html><body style='width:640px'>Offline-Konten funktionieren nur auf Servern ohne Mojang-Anmeldung. SquizyySMP braucht in der Regel ein Microsoft-Konto mit Minecraft Java.</body></html>");
         n.setFont(Widgets.f(13, false)); n.setForeground(Widgets.MUTED); n.setAlignmentX(0f); col.add(n); col.add(Box.createVerticalStrut(16));
         JLabel cid = Widgets.lbl("Microsoft-Client-ID (einmalig, siehe README)", 13, true, Color.WHITE); cid.setAlignmentX(0f); col.add(cid); col.add(Box.createVerticalStrut(4));
         JTextField fld = Widgets.field(cfg.msClientId, 36); fld.setAlignmentX(0f); fld.setMaximumSize(new Dimension(520, fld.getPreferredSize().height));
@@ -707,7 +707,7 @@ public final class Ui {
         col.add(res); col.add(Box.createVerticalStrut(10));
         JPanel chk = new JPanel(); chk.setOpaque(false); chk.setLayout(new BoxLayout(chk, BoxLayout.Y_AXIS)); chk.setAlignmentX(0f); chk.setMaximumSize(new Dimension(620, 400));
         chk.add(new Chk("Vollbild", "", cfg.fullscreen, false, v -> { cfg.fullscreen = v; cfg.save(); }));
-        chk.add(new Chk("Direkt mit XuroSMP verbinden", "Nach dem Start springt Minecraft sofort auf den Server.", cfg.quickConnect, false, v -> { cfg.quickConnect = v; cfg.save(); joinTile.repaint(); }));
+        chk.add(new Chk("Direkt mit SquizyySMP verbinden", "Nach dem Start springt Minecraft sofort auf den Server.", cfg.quickConnect, false, v -> { cfg.quickConnect = v; cfg.save(); joinTile.repaint(); }));
         chk.add(new Chk("Animationen & Effekte", "Leuchtende Partikel, pulsierende Buttons und Schnee zur Weihnachtszeit.", cfg.effects, false, v -> { cfg.effects = v; Widgets.EFFECTS = v; cfg.save(); }));
         chk.add(new Chk("Launcher nach dem Start schließen", "", cfg.closeOnLaunch, false, v -> { cfg.closeOnLaunch = v; cfg.save(); }));
         col.add(chk); col.add(Box.createVerticalStrut(12));
@@ -765,7 +765,7 @@ public final class Ui {
         }, 0, 20, TimeUnit.SECONDS);
     }
 
-    String playSub() { return activePack().id.equals("xurosmp") ? "Auf XuroSMP verbinden!" : "Modpack: " + activePack().name; }
+    String playSub() { return activePack().id.equals("xurosmp") ? "Auf SquizyySMP verbinden!" : "Modpack: " + activePack().name; }
 
     void setHint(String s) { SwingUtilities.invokeLater(() -> hint.setText(s.isEmpty() ? " " : s)); }
 

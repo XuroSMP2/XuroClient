@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "id": "xurokeys",
   "version": "${version}",
-  "name": "XuroKeys",
+  "name": "SquizyyKeys",
   "description": "Tasten-Anzeige: WASD, Springen, Maustasten und CPS als HUD.",
   "authors": [
-    "XuroSMP"
+    "SquizyySMP"
   ],
   "contact": {
     "homepage": "https://xuroweb.netlify.app/mods"

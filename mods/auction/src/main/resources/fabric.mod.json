@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "id": "xuroauktion",
   "version": "${version}",
-  "name": "XuroAuktion",
-  "description": "Auktions-HUD fuer XuroSMP (erkennt /pay-Gebote, zeigt Live-Gebote und den Gewinner) und XuroMarket-Preise im Item-Tooltip.",
+  "name": "SquizyyAuktion",
+  "description": "Auktions-HUD fuer SquizyySMP (erkennt /pay-Gebote, zeigt Live-Gebote und den Gewinner) und XuroMarket-Preise im Item-Tooltip.",
   "authors": [
-    "XuroSMP"
+    "SquizyySMP"
   ],
   "contact": {
     "homepage": "https://xuroweb.netlify.app/mods"

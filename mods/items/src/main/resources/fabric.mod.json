@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "id": "xuroitems",
   "version": "${version}",
-  "name": "XuroItems",
+  "name": "SquizyyItems",
   "description": "Item-HUD: zeigt Perlen, goldene Äpfel, XP-Flaschen, Pfeile und mehr mit Symbol und Anzahl.",
   "authors": [
-    "XuroSMP"
+    "SquizyySMP"
   ],
   "contact": {
     "homepage": "https://xuroweb.netlify.app/mods"

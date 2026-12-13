@@ -48,7 +48,7 @@ public class SelfTest {
         check(Auth.offline("Tester").uuid.equals(acc.uuid) && acc.uuid.length() == 32, "offline uuid");
 
         // servers.dat
-        Servers.ensure(tmp, "XuroSMP", "xurosmp.daronlo.com");
+        Servers.ensure(tmp, "SquizyySMP", "xurosmp.daronlo.com");
         try (DataInputStream in = new DataInputStream(new FileInputStream(tmp.resolve("servers.dat").toFile()))) {
             check(in.readByte() == 10 && in.readUTF().isEmpty() && in.readByte() == 9 && in.readUTF().equals("servers") && in.readByte() == 10 && in.readInt() == 1, "nbt kopf");
             check(in.readByte() == 1 && in.readUTF().equals("acceptTextures") && in.readByte() == 1, "nbt acceptTextures");
@@ -76,7 +76,7 @@ public class SelfTest {
         // Screenshots
         Config uc = new Config(tmp.resolve("ui"));
         Ui ui = new Ui(uc);
-        ui.remote.news.clear(); ui.remote.news.add(new Remote.News("XuroSMP - Jetzt live!", "Tritt unserem Netzwerk bei und erlebe ein einzigartiges Minecraft-Erlebnis!", "28.11.2026"));
+        ui.remote.news.clear(); ui.remote.news.add(new Remote.News("SquizyySMP - Jetzt live!", "Tritt unserem Netzwerk bei und erlebe ein einzigartiges Minecraft-Erlebnis!", "28.11.2026"));
         ui.status.st = new Servers.Status(); ui.status.st.online = true;
         String out = a.length > 0 ? a[0] : tmp.toString();
         SwingUtilities.invokeAndWait(() -> {
@@ -84,7 +84,7 @@ public class SelfTest {
             uc.accounts.add(Auth.offline("Marvex123")); ui.refreshAccounts();
         });
         Thread.sleep(600);
-        for (String t : new String[]{"Startseite", "Versionen", "Einstellungen", "Skins", "Mods", "Ressourcenpakete", "XuroSMP", "Konto", "Konsole"}) {
+        for (String t : new String[]{"Startseite", "Versionen", "Einstellungen", "Skins", "Mods", "Ressourcenpakete", "SquizyySMP", "Konto", "Konsole"}) {
             SwingUtilities.invokeAndWait(() -> ui.tab(t));
             Thread.sleep(250);
             BufferedImage im = new BufferedImage(1280, 760, BufferedImage.TYPE_INT_RGB);

@@ -43,7 +43,7 @@ import java.util.regex.Pattern;
  *     /xpreis (Item in der Hand)  |  /xpreis <Name>  |  /xpreis update
  */
 public class XuroAuktion implements ClientModInitializer {
-    // ---------- Farben (XuroSMP: Lila und Gold) ----------
+    // ---------- Farben (SquizyySMP: Lila und Gold) ----------
     private static final int BG = 0xE0140A24, BG2 = 0xE02A1245, GOLD = 0xFFFFC94D, PURPLE = 0xFFB46CFF, WHITE = 0xFFF4EAFF, MUTED = 0xFF9C8CB5, GREEN = 0xFF7DFF9A;
 
     // ---------- Auktion ----------
@@ -161,7 +161,7 @@ public class XuroAuktion implements ClientModInitializer {
         g.fill(x, y, x + w, y + h, BG);
         g.fill(x, y, x + w, y + 14, BG2);                                         // Kopfzeile
         g.fill(x, y + 14, x + w, y + 15, PURPLE);
-        g.drawString(mc.font, Component.literal("XUROSMP AUKTION").withStyle(ChatFormatting.BOLD), x + 6, y + 3, GOLD);
+        g.drawString(mc.font, Component.literal("SQUIZYYSMP AUKTION").withStyle(ChatFormatting.BOLD), x + 6, y + 3, GOLD);
         if (active) {
             long left = Math.max(0, endAt - System.currentTimeMillis());
             String t = fmtTime(left);

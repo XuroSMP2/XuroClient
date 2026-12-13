@@ -33,4 +33,4 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release delete mods-latest --yes --cleanup-tag || true
-          gh release create mods-latest dist/*.jar --title "XuroSMP Mods" --notes "Client-Mods fuer XuroSMP (Fabric, Minecraft 1.21.4). Download-Seite: https://xuroweb.netlify.app/mods" --latest=false
+          gh release create mods-latest dist/*.jar --title "SquizyySMP Mods" --notes "Client-Mods fuer SquizyySMP (Fabric, Minecraft 1.21.4). Download-Seite: https://xuroweb.netlify.app/mods" --latest=false

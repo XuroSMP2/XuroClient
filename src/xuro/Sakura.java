@@ -425,7 +425,7 @@ public final class Sakura {
             blossom(g, 54, 26, 13, .4f, PINK); blossom(g, 36, h - 28, 11, 1.2f, new Color(0xB04CFF));
             // Text
             boolean play = title.equals("Spielen");
-            String t = play ? "LAUNCH" : title.toUpperCase(java.util.Locale.ROOT), s = play ? "PLAY XUROSMP" : sub.toUpperCase(java.util.Locale.ROOT);
+            String t = play ? "LAUNCH" : title.toUpperCase(java.util.Locale.ROOT), s = play ? "PLAY SQUIZYYSMP" : sub.toUpperCase(java.util.Locale.ROOT);
             int cw = w - 86;
             g.setFont(Widgets.f(46, true).deriveFont(Font.BOLD | Font.ITALIC)); FontMetrics fm = g.getFontMetrics();
             g.setColor(new Color(20, 0, 40, 150)); g.drawString(t, (cw - fm.stringWidth(t)) / 2f + 3, h / 2f + 8);

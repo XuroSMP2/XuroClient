@@ -1,14 +1,14 @@
 # XuroClient
 
-Der Launcher für **XuroSMP** (`xurosmp.daronlo.com`). Er installiert Minecraft (ab 1.21.4) mit Fabric, lädt erlaubte Performance-Mods, trägt den Server in die Serverliste ein und startet das Spiel.
+Der Launcher für **SquizyySMP** (`xurosmp.daronlo.com`). Er installiert Minecraft (ab 1.21.4) mit Fabric, lädt erlaubte Performance-Mods, trägt den Server in die Serverliste ein und startet das Spiel.
 
 Reines Java, keine Zusatz-Bibliotheken. Die fertigen Programme bringen ihre eigene Java-Laufzeit mit, Spieler müssen nichts installieren.
 
 ## Was er kann
 - Minecraft + Fabric automatisch installieren und aktuell halten (Dateien werden per Prüfsumme kontrolliert)
 - Passende Java-Version von Mojang laden
-- Modpacks: das eingebaute **XuroSMP-Pack** (Sodium, Lithium, Simple Voice Chat, Low Fire, Low Shield u. a.) oder eigene Packs aus Mods, Ressourcenpaketen und Shadern, per Modrinth-Suche. Jedes Pack hat seinen eigenen Spielordner. Keine X-Ray-, Freecam- oder Fullbright-Mods im Standardpack
-- XuroSMP in der Serverliste, Server-Resource-Pack wird automatisch akzeptiert, optional direkt verbinden
+- Modpacks: das eingebaute **SquizyySMP-Pack** (Sodium, Lithium, Simple Voice Chat, Low Fire, Low Shield u. a.) oder eigene Packs aus Mods, Ressourcenpaketen und Shadern, per Modrinth-Suche. Jedes Pack hat seinen eigenen Spielordner. Keine X-Ray-, Freecam- oder Fullbright-Mods im Standardpack
+- SquizyySMP in der Serverliste, Server-Resource-Pack wird automatisch akzeptiert, optional direkt verbinden
 - Live-Status (Spieler, Version, Ping) direkt per Minecraft-Ping
 - Microsoft-Login (Device-Code) und Offline-Name
 - RAM, Fenstergröße, Vollbild, Java-Pfad, Konsole mit Log

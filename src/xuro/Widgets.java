@@ -338,7 +338,7 @@ public final class Widgets {
 
     /** Großer Spielen-Button in Sechseck-Form. */
     public static class PlayBtn extends JComponent {
-        private String title = "Spielen", sub = "Auf XuroSMP verbinden!"; private boolean hover, down; private final Runnable action;
+        private String title = "Spielen", sub = "Auf SquizyySMP verbinden!"; private boolean hover, down; private final Runnable action;
         public PlayBtn(Runnable action) {
             this.action = action; setPreferredSize(new Dimension(520, 96)); setFocusable(true);
             setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));

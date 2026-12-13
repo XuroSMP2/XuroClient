@@ -2,7 +2,7 @@ package xuro;
 
 import java.util.*;
 
-/** Modpacks: Liste von Mods, Ressourcenpaketen und Shadern. Das XuroSMP-Pack ist eingebaut, eigene Packs sind frei. */
+/** Modpacks: Liste von Mods, Ressourcenpaketen und Shadern. Das SquizyySMP-Pack ist eingebaut, eigene Packs sind frei. */
 public final class Packs {
     private Packs() {}
 

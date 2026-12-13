@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "id": "xurohud",
   "version": "${version}",
-  "name": "XuroHUD",
+  "name": "SquizyyHUD",
   "description": "FPS, Ping, CPS und Rüstungshaltbarkeit als kleine Anzeige. Taste H schaltet sie an und aus.",
   "authors": [
-    "XuroSMP"
+    "SquizyySMP"
   ],
   "contact": {
     "homepage": "https://xuroweb.netlify.app/mods"

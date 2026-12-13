@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "id": "xurochat",
   "version": "${version}",
-  "name": "XuroChat",
+  "name": "SquizyyChat",
   "description": "Ping-Ton, wenn dein Name im Chat auftaucht. Hilft, Nachrichten an dich nicht zu verpassen.",
   "authors": [
-    "XuroSMP"
+    "SquizyySMP"
   ],
   "contact": {
     "homepage": "https://xuroweb.netlify.app/mods"

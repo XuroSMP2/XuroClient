@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "id": "xurortpsearcher",
   "version": "${version}",
-  "name": "XuroRTP Searcher",
+  "name": "SquizyyRTP Searcher",
   "description": "Sucht automatisch per /rtp nach einem Biom und stoppt, sobald du darin landest.",
   "authors": [
-    "XuroSMP"
+    "SquizyySMP"
   ],
   "contact": {
     "homepage": "https://xuroweb.netlify.app/mods"
